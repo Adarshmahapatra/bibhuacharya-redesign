@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="800" y1="0" x2="800" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070B0F" />
+      <stop offset="60%" stop-color="#0D1720" />
+      <stop offset="100%" stop-color="#152B37" />
+    </linearGradient>
+
+    <radialGradient id="sunHalo" cx="1088" cy="518" r="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE39A" stop-opacity="0.95" />
+      <stop offset="18%" stop-color="#C9A84C" stop-opacity="0.72" />
+      <stop offset="44%" stop-color="#8A4B24" stop-opacity="0.28" />
+      <stop offset="75%" stop-color="#2C5364" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#0A0F14" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="sunDisc" cx="0.5" cy="0.45" r="0.52">
+      <stop offset="0%" stop-color="#FFF0BF" />
+      <stop offset="48%" stop-color="#C9A84C" />
+      <stop offset="88%" stop-color="#9E6228" />
+      <stop offset="100%" stop-color="#6B3718" />
+    </radialGradient>
+
+    <linearGradient id="sea" x1="800" y1="530" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A3542" />
+      <stop offset="35%" stop-color="#10212B" />
+      <stop offset="100%" stop-color="#080D12" />
+    </linearGradient>
+
+    <linearGradient id="sunPath" x1="1088" y1="530" x2="1088" y2="880" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E7C975" stop-opacity="0.65" />
+      <stop offset="45%" stop-color="#C9A84C" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#2C5364" stop-opacity="0" />
+    </linearGradient>
+
+    <clipPath id="aboveHorizon">
+      <rect x="0" y="0" width="1600" height="532" />
+    </clipPath>
+  </defs>
+
+  <!-- Night Harbor Sky -->
+  <rect width="1600" height="532" fill="url(#sky)" />
+  <rect width="1600" height="560" fill="url(#sunHalo)" />
+
+  <!-- Subtle Astronomical Compass Rings -->
+  <g opacity="0.16" stroke="#C9A84C" stroke-width="1">
+    <circle cx="1088" cy="500" r="215" stroke-dasharray="3 9" />
+    <circle cx="1088" cy="500" r="320" opacity="0.55" />
+  </g>
+
+  <!-- The Hidden Sun rising/poised at the sea horizon -->
+  <g clip-path="url(#aboveHorizon)">
+    <circle cx="1088" cy="518" r="126" fill="url(#sunDisc)" />
+  </g>
+
+  <!-- Undulating Dark Sea -->
+  <rect x="0" y="530" width="1600" height="370" fill="url(#sea)" />
+
+  <!-- Horizon Line -->
+  <line x1="0" y1="531" x2="1600" y2="531" stroke="#C9A84C" stroke-opacity="0.45" stroke-width="1.5" />
+
+  <!-- Solar Reflection Column across the Water -->
+  <path d="M960 532 L1216 532 L1305 880 L875 880 Z" fill="url(#sunPath)" />
+
+  <!-- Layered Swell Waves -->
+  <path d="M0 558 Q 220 546, 440 558 T 880 556 T 1320 558 T 1600 554 L1600 900 L0 900 Z" fill="#0D1C24" opacity="0.72" />
+  <path d="M0 608 Q 260 594, 520 608 T 1040 606 T 1600 604 L1600 900 L0 900 Z" fill="#0A141B" opacity="0.82" />
+  <path d="M0 676 Q 320 658, 640 676 T 1280 674 T 1600 670 L1600 900 L0 900 Z" fill="#080E14" opacity="0.9" />
+
+  <!-- Fine Gold Glints on Wave Crests -->
+  <g stroke="#E9CF84" stroke-linecap="round" opacity="0.58">
+    <path d="M998 548 Q 1088 543, 1178 548" stroke-width="2" />
+    <path d="M1022 572 Q 1088 568, 1154 572" stroke-width="1.6" opacity="0.8" />
+    <path d="M1044 602 Q 1088 599, 1132 602" stroke-width="1.4" opacity="0.65" />
+    <path d="M1060 638 Q 1088 636, 1116 638" stroke-width="1.2" opacity="0.45" />
+    <path d="M1072 680 Q 1088 678, 1104 680" stroke-width="1" opacity="0.35" />
+  </g>
+</svg>

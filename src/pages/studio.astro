@@ -1,0 +1,436 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NewsletterStrip from '../components/NewsletterStrip.astro';
+import { BIOS } from '../data/about';
+import { BOOKS } from '../content/books';
+import { SITE } from '../data/site';
+import { buildPersonSchema } from '../lib/seo';
+
+const subjects = [
+  'Interview',
+  'Podcast',
+  'Review copies',
+  'Speaking',
+  'Other',
+];
+---
+
+<BaseLayout
+  title={`Studio — Media & Contact — ${SITE.owner}`}
+  description="Words for your platform: press kit, author biographies, book summaries, and direct media correspondence with author Bibhu Acharya in one quiet studio."
+  ogImage="/og/studio.png"
+  jsonLd={buildPersonSchema()}
+>
+  <section class="section section--tight" aria-labelledby="studio-heading">
+    <div class="container">
+      <p class="eyebrow">Media &amp; Contact</p>
+      <h1 id="studio-heading" class="type-display-xl studio-hero__title">
+        Words for your platform.
+      </h1>
+      <p class="prose text-dim">
+        For interviews, podcast conversations, speaking invitations, or advance review inquiries
+        regarding <em>{SITE.featuredBook.title}</em>, write directly below or to{' '}
+        <a href={`mailto:${SITE.email}`} class="link-draw">{SITE.email}</a>.
+      </p>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <section class="section" aria-label="Contact form and press kit">
+    <div class="container studio-grid">
+      <!-- Contact Form -->
+      <div class="surface-card studio-form-card">
+        <p class="eyebrow">Direct Correspondence</p>
+        <h2 class="type-h2 studio-card__title">Send a note</h2>
+
+        <form class="studio-form" id="studio-contact-form" novalidate>
+          <div class="field-group">
+            <label for="contact-name" class="field-label type-small">Name</label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              required
+              placeholder="Your name"
+              class="field-input"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="contact-email" class="field-label type-small">Email</label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+              placeholder="you@publication.com"
+              class="field-input"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="contact-subject" class="field-label type-small">Subject</label>
+            <select id="contact-subject" name="subject" required class="field-input">
+              {
+                subjects.map((subj) => (
+                  <option value={subj}>{subj}</option>
+                ))
+              }
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="contact-message" class="field-label type-small">Message</label>
+            <textarea
+              id="contact-message"
+              name="message"
+              rows="5"
+              required
+              placeholder="Share context, timing, or questions..."
+              class="field-input field-textarea"
+            ></textarea>
+          </div>
+
+          <button type="submit" class="btn btn--primary studio-submit" id="studio-submit-btn">
+            Send correspondence →
+          </button>
+
+          <p
+            id="studio-form-status"
+            class="type-small studio-form__status"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </form>
+      </div>
+
+      <!-- Press Kit & Author Bios -->
+      <aside class="studio-press" aria-labelledby="press-kit-heading">
+        <div class="surface-card studio-press__card">
+          <p class="eyebrow">Press Kit</p>
+          <h2 id="press-kit-heading" class="type-h2 studio-card__title">
+            Media Assets &amp; Bios
+          </h2>
+
+          <div class="press-pdf-box">
+            <div>
+              <p class="press-pdf-box__title">One-page Press Sheet (PDF)</p>
+              <p class="type-small text-dim">[PLACEHOLDER: press kit PDF &amp; high-res assets]</p>
+            </div>
+            <span class="type-small press-pdf-box__badge">Forthcoming</span>
+          </div>
+
+          <div class="bio-tabs" role="tablist" aria-label="Author biography lengths">
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              class="bio-tab is-active"
+              data-bio-len="50"
+            >
+              50 words
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="bio-tab"
+              data-bio-len="100"
+            >
+              100 words
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="bio-tab"
+              data-bio-len="200"
+            >
+              200 words
+            </button>
+          </div>
+
+          <div class="bio-panel" role="tabpanel">
+            <p class="prose text-dim bio-panel__text" id="studio-bio-text">{BIOS[50]}</p>
+            <button type="button" class="btn btn--ghost bio-copy-btn" id="studio-copy-bio">
+              Copy biography
+            </button>
+          </div>
+
+          <hr class="hairline" />
+
+          <div class="press-books">
+            <p class="eyebrow">Book Summaries</p>
+            <ul class="press-books__list">
+              {
+                BOOKS.slice(0, 2).map((book) => (
+                  <li>
+                    <strong>{book.title}</strong>
+                    {book.subtitle && <span> — <em>{book.subtitle}</em></span>}
+                    <span class="type-small text-dim"> ({book.status})</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="type-small text-dim">
+              [PLACEHOLDER: high-resolution author portrait &amp; book covers]
+            </p>
+          </div>
+
+          <hr class="hairline" />
+
+          <div class="press-links">
+            <p class="eyebrow">Channels</p>
+            <p class="type-small text-dim">
+              {SITE.parentOrg} · [PLACEHOLDER: official social links]
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+  <NewsletterStrip idPrefix="lighthouse-email-studio" compact />
+
+  <script
+    type="application/json"
+    id="studio-bios-json"
+    set:html={JSON.stringify(BIOS)}
+  />
+</BaseLayout>
+
+<script>
+  import { submitStudioInquiry } from '../lib/forms';
+  import { showToast } from '../lib/toast';
+
+  // Contact form handling
+  const form = document.getElementById('studio-contact-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('studio-form-status');
+  const submitBtn = document.getElementById('studio-submit-btn') as HTMLButtonElement | null;
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form || !statusEl || !submitBtn) return;
+
+    const formData = new FormData(form);
+    const payload = {
+      name: String(formData.get('name') ?? ''),
+      email: String(formData.get('email') ?? ''),
+      subject: String(formData.get('subject') ?? ''),
+      message: String(formData.get('message') ?? ''),
+    };
+
+    submitBtn.disabled = true;
+    statusEl.textContent = 'Sending…';
+    statusEl.classList.remove('is-success', 'is-error');
+
+    const result = await submitStudioInquiry(payload);
+    submitBtn.disabled = false;
+    statusEl.textContent = result.message;
+
+    if (result.ok) {
+      statusEl.classList.add('is-success');
+      form.reset();
+      showToast('Correspondence sent.', 'success');
+    } else {
+      statusEl.classList.add('is-error');
+      showToast(result.message, 'error');
+    }
+  });
+
+  // Bio switcher & clipboard copy
+  const biosJson = document.getElementById('studio-bios-json');
+  const bios: Record<string, string> = biosJson?.textContent
+    ? JSON.parse(biosJson.textContent)
+    : {};
+  const bioTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-bio-len]'));
+  const bioTextEl = document.getElementById('studio-bio-text');
+  const copyBtn = document.getElementById('studio-copy-bio');
+
+  bioTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const len = tab.dataset.bioLen ?? '50';
+      bioTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      if (bioTextEl && bios[len]) {
+        bioTextEl.textContent = bios[len];
+      }
+    });
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    const text = bioTextEl?.textContent ?? '';
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('Biography copied to clipboard.', 'success');
+    } catch {
+      showToast('Select and copy the biography text directly.', 'info');
+    }
+  });
+</script>
+
+<style>
+  .studio-hero__title {
+    margin: 0.45rem 0 1rem;
+  }
+
+  .studio-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .studio-grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    }
+  }
+
+  .studio-card__title {
+    margin: 0.35rem 0 1.25rem;
+  }
+
+  .studio-form {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .field-group {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .field-label {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg);
+    color: var(--text);
+    transition: border-color var(--duration-fast) var(--ease-out-quint);
+  }
+
+  .field-input:focus {
+    border-color: var(--accent);
+  }
+
+  .field-textarea {
+    min-height: 132px;
+    resize: vertical;
+  }
+
+  .studio-submit {
+    justify-self: start;
+  }
+
+  .studio-form__status {
+    margin: 0;
+    min-height: 1.25em;
+  }
+
+  .studio-form__status.is-success {
+    color: var(--status-success);
+  }
+
+  .studio-form__status.is-error {
+    color: var(--accent);
+  }
+
+  .studio-press__card {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .press-pdf-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--border-accent);
+  }
+
+  .press-pdf-box p {
+    margin: 0;
+  }
+
+  .press-pdf-box__title {
+    font-weight: 500;
+  }
+
+  .press-pdf-box__badge {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-sea);
+    color: var(--accent-meta);
+  }
+
+  .bio-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .bio-tab {
+    min-height: 44px;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: transparent;
+    color: var(--text-dim);
+    font-size: var(--text-small);
+    cursor: pointer;
+  }
+
+  .bio-tab.is-active {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .bio-panel {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+  }
+
+  .bio-panel__text {
+    margin: 0;
+    font-size: 0.98rem;
+  }
+
+  .press-books,
+  .press-links {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .press-books p,
+  .press-links p {
+    margin: 0;
+  }
+
+  .press-books__list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+</style>

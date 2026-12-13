@@ -1,0 +1,132 @@
+/* ==========================================================================
+   DESIGN SYSTEM TOKENS — "The Hidden Sun" (bibhuacharya.com)
+   Part 1.1–1.4 Non-Negotiable Tokens & Typography Scale
+   ========================================================================== */
+
+:root {
+  /* Raw Palette — Night Harbor (Dark Default) */
+  --ink: #0A0F14;
+  --ink-2: #10161D;
+  --paper: #E9E2D0;
+  --paper-dim: #8B95A0;
+  --gold: #C9A84C;
+  --gold-soft: #D9C58A;
+  --sea: #2C5364;
+  --success: #3DDBB5;
+
+  /* Raw Palette — Dawn Paper (Light Theme) */
+  --dawn-bg: #F5EFE2;
+  --dawn-bg-2: #EDE4D2;
+  --dawn-text: #1B242E;
+  --dawn-text-dim: #5C6670;
+  --dawn-accent: #2C5364;
+  --dawn-success: #146B58;
+
+  /* Semantic Theme Mapping — Night Harbor (default) */
+  --bg: var(--ink);
+  --bg-2: var(--ink-2);
+  --bg-header: rgba(16, 22, 29, 0.8);
+  --bg-overlay: rgba(10, 15, 20, 0.94);
+  --text: var(--paper);
+  --text-dim: var(--paper-dim);
+  --accent: var(--gold);
+  --accent-meta: var(--gold-soft);
+  --accent-secondary: var(--sea);
+  --accent-contrast-text: #0A0F14;
+  --status-success: var(--success);
+
+  /* Physical borders & hairline rules (gold <= 4px permitted in both modes) */
+  --border-subtle: rgba(233, 226, 208, 0.12);
+  --border-accent: rgba(201, 168, 76, 0.35);
+  --border-sea: rgba(44, 83, 100, 0.55);
+  --focus-ring: var(--gold);
+
+  /* Surface elevation shadows */
+  --shadow-card: 0 18px 44px -18px rgba(0, 0, 0, 0.65);
+  --shadow-glow: 0 0 32px -8px rgba(201, 168, 76, 0.22);
+
+  /* Typography Families */
+  --font-display: 'Cormorant Garamond', 'Cormorant Garamond Fallback', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', 'Inter Fallback', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-reading: 'Literata', 'Literata Fallback', Georgia, 'Times New Roman', serif;
+
+  /* Fluid Type Scale (never < 13px / 0.8125rem) */
+  --text-display-xl: clamp(2.8rem, 7vw, 6rem);
+  --text-display: clamp(2rem, 4.5vw, 3.5rem);
+  --text-h2: clamp(1.5rem, 3vw, 2.25rem);
+  --text-h3: clamp(1.25rem, 2vw, 1.6rem);
+  --text-body: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);
+  --text-small: 0.8125rem;
+
+  /* Line heights & prose measure */
+  --leading-display: 1.15;
+  --leading-body: 1.7;
+  --measure-prose: 68ch;
+
+  /* Motion System (quintic-out, opacity/transform only) */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.38, 1);
+  --duration-fast: 250ms;
+  --duration-reveal: 500ms;
+  --duration-breath: 10s;
+
+  /* Layout & Spacing */
+  --header-height: 64px;
+  --header-height-compact: 48px;
+  --container-max: 1240px;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+}
+
+/* Dawn Paper — Explicit Light Theme */
+:root[data-theme="light"] {
+  --bg: var(--dawn-bg);
+  --bg-2: var(--dawn-bg-2);
+  --bg-header: rgba(237, 228, 210, 0.85);
+  --bg-overlay: rgba(245, 239, 226, 0.96);
+  --text: var(--dawn-text);
+  --text-dim: var(--dawn-text-dim);
+  /* Gold is FORBIDDEN as text/links/focus on light backgrounds (1.99:1 fail).
+     Deep-sea teal #2C5364 is the ONLY text/UI accent in Dawn Paper. */
+  --accent: var(--dawn-accent);
+  --accent-meta: var(--dawn-accent);
+  --accent-secondary: var(--dawn-accent);
+  --accent-contrast-text: #F5EFE2;
+  --status-success: var(--dawn-success);
+
+  --border-subtle: rgba(27, 36, 46, 0.12);
+  --border-accent: rgba(44, 83, 100, 0.35);
+  --border-sea: rgba(44, 83, 100, 0.45);
+  --border-gold-rule: rgba(201, 168, 76, 0.45);
+  --focus-ring: var(--dawn-accent);
+
+  --shadow-card: 0 18px 40px -20px rgba(27, 36, 46, 0.16);
+  --shadow-glow: 0 0 28px -10px rgba(44, 83, 100, 0.18);
+}
+
+/* OS Light Preference Fallback when user hasn't forced dark */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: var(--dawn-bg);
+    --bg-2: var(--dawn-bg-2);
+    --bg-header: rgba(237, 228, 210, 0.85);
+    --bg-overlay: rgba(245, 239, 226, 0.96);
+    --text: var(--dawn-text);
+    --text-dim: var(--dawn-text-dim);
+    --accent: var(--dawn-accent);
+    --accent-meta: var(--dawn-accent);
+    --accent-secondary: var(--dawn-accent);
+    --accent-contrast-text: #F5EFE2;
+    --status-success: var(--dawn-success);
+
+    --border-subtle: rgba(27, 36, 46, 0.12);
+    --border-accent: rgba(44, 83, 100, 0.35);
+    --border-sea: rgba(44, 83, 100, 0.45);
+    --border-gold-rule: rgba(201, 168, 76, 0.45);
+    --focus-ring: var(--dawn-accent);
+
+    --shadow-card: 0 18px 40px -20px rgba(27, 36, 46, 0.16);
+    --shadow-glow: 0 0 28px -10px rgba(44, 83, 100, 0.18);
+  }
+}

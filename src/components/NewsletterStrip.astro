@@ -1,0 +1,192 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+  idPrefix?: string;
+  compact?: boolean;
+}
+
+const { idPrefix = 'lighthouse-email-hero', compact = false } = Astro.props;
+const headingId = `${idPrefix}-heading`;
+const hintId = `${idPrefix}-hint`;
+const statusId = `${idPrefix}-status`;
+---
+
+<section
+  id={compact ? undefined : 'lighthouse'}
+  class:list={['lighthouse section section--tight', { 'lighthouse--compact': compact }]}
+  aria-labelledby={headingId}
+>
+  <div class="container">
+    <div class="surface-card lighthouse__card" data-reveal>
+      <div class="lighthouse__intro">
+        <p class="eyebrow">{SITE.newsletter.name}</p>
+        <h2 id={headingId} class="type-h2 lighthouse__title">
+          {SITE.newsletter.promise}
+        </h2>
+        <p class="text-dim lighthouse__sub">
+          Dispatches on writing, discipline, and the upcoming release of{' '}
+          <em>{SITE.featuredBook.title}</em>.
+        </p>
+      </div>
+
+      <form class="lighthouse__form" data-newsletter-form novalidate>
+        <label for={idPrefix} class="sr-only">Email address</label>
+        <div class="lighthouse__row">
+          <input
+            id={idPrefix}
+            name="email"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            placeholder="you@example.com"
+            aria-describedby={hintId}
+            required
+            class="lighthouse__input"
+          />
+          <button type="submit" class="btn btn--primary lighthouse__submit">
+            {SITE.newsletter.heroCta}
+          </button>
+        </div>
+        <p id={hintId} class="type-small text-dim lighthouse__micro">
+          {SITE.newsletter.unsubscribe}
+        </p>
+        <p
+          id={statusId}
+          class="type-small lighthouse__status"
+          role="status"
+          aria-live="polite"
+          data-newsletter-status
+        ></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { subscribeToLighthouse } from '../lib/forms';
+  import { showToast } from '../lib/toast';
+
+  document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((form) => {
+    if (form.dataset.bound === 'true') return;
+    form.dataset.bound = 'true';
+
+    const input = form.querySelector<HTMLInputElement>('input[type="email"]');
+    const status = form.querySelector<HTMLElement>('[data-newsletter-status]');
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!input || !status || !button) return;
+
+      button.disabled = true;
+      status.textContent = 'Sending…';
+      status.classList.remove('is-success', 'is-error');
+
+      const result = await subscribeToLighthouse(input.value);
+      button.disabled = false;
+      status.textContent = result.message;
+
+      if (result.ok) {
+        status.classList.add('is-success');
+        input.value = '';
+        showToast('Welcome to The Lighthouse.', 'success');
+      } else {
+        status.classList.add('is-error');
+        input.focus();
+      }
+    });
+  });
+</script>
+
+<style>
+  .lighthouse__card {
+    display: grid;
+    gap: 1.75rem;
+    align-items: center;
+    border-color: var(--border-accent);
+  }
+
+  @media (min-width: 900px) {
+    .lighthouse__card {
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 2.5rem;
+    }
+  }
+
+  .lighthouse__title {
+    margin-block: 0.4rem 0.5rem;
+  }
+
+  .lighthouse__sub {
+    margin: 0;
+    max-width: 44ch;
+  }
+
+  .lighthouse__form {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .lighthouse__row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 560px) {
+    .lighthouse__row {
+      flex-direction: row;
+      align-items: stretch;
+    }
+  }
+
+  .lighthouse__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg);
+    color: var(--text);
+    transition: border-color var(--duration-fast) var(--ease-out-quint);
+  }
+
+  .lighthouse__input::placeholder {
+    color: var(--text-dim);
+  }
+
+  .lighthouse__input:focus {
+    border-color: var(--accent);
+  }
+
+  .lighthouse__submit {
+    min-height: 48px;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 559px) {
+    .lighthouse__submit {
+      white-space: normal;
+      text-align: center;
+    }
+  }
+
+  .lighthouse__micro {
+    margin: 0;
+  }
+
+  .lighthouse__status {
+    margin: 0;
+    min-height: 1.3em;
+  }
+
+  .lighthouse__status.is-success {
+    color: var(--status-success);
+  }
+
+  .lighthouse__status.is-error {
+    color: var(--accent);
+  }
+</style>

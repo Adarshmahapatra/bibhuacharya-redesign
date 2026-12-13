@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    { "source": "/about.html", "destination": "/about", "permanent": true },
+    { "source": "/books.html", "destination": "/books", "permanent": true },
+    { "source": "/poems.html", "destination": "/poems", "permanent": true },
+    { "source": "/journal.html", "destination": "/journal", "permanent": true },
+    { "source": "/media.html", "destination": "/studio", "permanent": true },
+    { "source": "/contact.html", "destination": "/studio", "permanent": true }
+  ]
+}

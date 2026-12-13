@@ -1,0 +1,267 @@
+---
+import { NAV_ITEMS, SITE } from '../data/site';
+---
+
+<footer class="site-footer" id="site-footer">
+  <hr class="hairline" />
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <p class="eyebrow">{SITE.roleLine}</p>
+      <p class="site-footer__motto font-display">{SITE.mottoPrimary}</p>
+      <p class="site-footer__submotto text-dim">{SITE.mottoSecondary}</p>
+      <p class="type-small text-dim site-footer__parent">{SITE.parentOrg}</p>
+    </div>
+
+    <nav class="site-footer__nav" aria-label="Footer navigation">
+      <h2 class="eyebrow site-footer__heading">Explore</h2>
+      <ul class="site-footer__list">
+        {
+          NAV_ITEMS.map((item) => (
+            <li>
+              <a href={item.href} class="site-footer__link link-draw">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-footer__contact">
+      <h2 class="eyebrow site-footer__heading">{SITE.newsletter.name}</h2>
+      <p class="type-small text-dim site-footer__promise">
+        {SITE.newsletter.promise}
+      </p>
+
+      <form class="footer-newsletter" data-footer-newsletter novalidate>
+        <label for="lighthouse-email-footer" class="sr-only">Email address</label>
+        <div class="footer-newsletter__row">
+          <input
+            id="lighthouse-email-footer"
+            name="email"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            placeholder="you@example.com"
+            aria-describedby="footer-newsletter-hint"
+            required
+            class="footer-newsletter__input"
+          />
+          <button type="submit" class="btn btn--primary footer-newsletter__btn">
+            Join
+          </button>
+        </div>
+        <p id="footer-newsletter-hint" class="type-small text-dim footer-newsletter__hint">
+          {SITE.newsletter.unsubscribe}
+        </p>
+        <p
+          class="type-small footer-newsletter__status"
+          role="status"
+          aria-live="polite"
+          data-footer-status
+        ></p>
+      </form>
+
+      <p class="site-footer__email-wrap">
+        <a href={`mailto:${SITE.email}`} class="link-draw site-footer__email">
+          {SITE.email}
+        </a>
+      </p>
+      <button
+        type="button"
+        class="btn btn--ghost site-footer__top"
+        id="back-to-top"
+        aria-label="Back to top of page"
+      >
+        <span>Back to top</span>
+        <span aria-hidden="true">↑</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="container site-footer__bottom">
+    <p class="type-small text-dim">{SITE.copyright}</p>
+    <p class="type-small site-footer__preview" role="note">
+      {SITE.previewNotice}
+    </p>
+  </div>
+</footer>
+
+<script>
+  import { subscribeToLighthouse } from '../lib/forms';
+  import { showToast } from '../lib/toast';
+
+  const footerForm = document.querySelector<HTMLFormElement>('[data-footer-newsletter]');
+  if (footerForm && footerForm.dataset.bound !== 'true') {
+    footerForm.dataset.bound = 'true';
+    const input = footerForm.querySelector<HTMLInputElement>('input[type="email"]');
+    const status = footerForm.querySelector<HTMLElement>('[data-footer-status]');
+    const btn = footerForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    footerForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!input || !status || !btn) return;
+      btn.disabled = true;
+      status.textContent = 'Sending…';
+      status.classList.remove('is-success', 'is-error');
+      const result = await subscribeToLighthouse(input.value);
+      btn.disabled = false;
+      status.textContent = result.message;
+      if (result.ok) {
+        status.classList.add('is-success');
+        input.value = '';
+        showToast('Subscribed to The Lighthouse.', 'success');
+      } else {
+        status.classList.add('is-error');
+        input.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .site-footer {
+    background-color: var(--bg-2);
+    margin-top: auto;
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-block: clamp(3rem, 6vw, 4.5rem) clamp(2rem, 4vw, 3rem);
+  }
+
+  .site-footer__brand,
+  .site-footer__nav,
+  .site-footer__contact {
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .site-footer__grid {
+      grid-template-columns: 1.35fr 0.7fr 1.15fr;
+      gap: 3rem;
+    }
+  }
+
+  .site-footer__motto {
+    font-size: clamp(1.45rem, 2.6vw, 2rem);
+    line-height: 1.25;
+    margin-top: 0.75rem;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .site-footer__submotto {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.15rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .site-footer__parent {
+    margin-bottom: 0;
+  }
+
+  .site-footer__heading {
+    margin-bottom: 0.85rem;
+  }
+
+  .site-footer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .site-footer__link {
+    min-height: 44px;
+    color: var(--text);
+  }
+
+  .site-footer__promise {
+    margin: 0 0 0.75rem;
+  }
+
+  .footer-newsletter {
+    display: grid;
+    gap: 0.45rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .footer-newsletter__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .footer-newsletter__input {
+    flex: 1 1 160px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.55rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  .footer-newsletter__btn {
+    min-height: 44px;
+    padding-inline: 1rem;
+  }
+
+  .footer-newsletter__hint {
+    margin: 0;
+  }
+
+  .footer-newsletter__status {
+    margin: 0;
+    min-height: 1.2em;
+  }
+
+  .footer-newsletter__status.is-success {
+    color: var(--status-success);
+  }
+
+  .footer-newsletter__status.is-error {
+    color: var(--accent);
+  }
+
+  .site-footer__email-wrap {
+    margin-bottom: 0.5rem;
+  }
+
+  .site-footer__email {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .site-footer__top {
+    margin-top: 0.5rem;
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-block: 1.25rem 2rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .site-footer__bottom p {
+    margin: 0;
+  }
+
+  .site-footer__preview {
+    color: var(--accent-meta);
+    border: 1px solid var(--border-accent);
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+  }
+</style>

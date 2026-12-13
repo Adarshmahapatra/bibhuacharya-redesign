@@ -1,0 +1,116 @@
+---
+---
+
+<div class="toast-host" id="toast-host" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+  const host = document.getElementById('toast-host');
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const createToast = (message: string, tone: string = 'info') => {
+    if (!host) return;
+    const item = document.createElement('div');
+    item.className = `toast toast--${tone}`;
+    item.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+
+    const text = document.createElement('p');
+    text.className = 'toast__message type-small';
+    text.textContent = message;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'toast__close';
+    closeBtn.setAttribute('aria-label', 'Dismiss notification');
+    closeBtn.textContent = '×';
+
+    const dismiss = () => {
+      item.classList.remove('is-visible');
+      window.setTimeout(() => item.remove(), reducedMotion() ? 0 : 220);
+    };
+
+    closeBtn.addEventListener('click', dismiss);
+    item.append(text, closeBtn);
+    host.appendChild(item);
+
+    requestAnimationFrame(() => item.classList.add('is-visible'));
+    window.setTimeout(dismiss, 5200);
+  };
+
+  window.addEventListener('bibhu:toast', (event) => {
+    const custom = event as CustomEvent<{ message?: string; tone?: string }>;
+    if (custom.detail?.message) {
+      createToast(custom.detail.message, custom.detail.tone);
+    }
+  });
+</script>
+
+<style is:global>
+  .toast-host {
+    position: fixed;
+    right: clamp(0.75rem, 3vw, 1.5rem);
+    bottom: clamp(0.75rem, 3vw, 1.5rem);
+    z-index: 950;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    max-width: min(360px, calc(100vw - 1.5rem));
+    pointer-events: none;
+  }
+
+  .toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-2);
+    color: var(--text);
+    border: 1px solid var(--border-accent);
+    box-shadow: var(--shadow-card);
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 220ms var(--ease-out-quint),
+      transform 220ms var(--ease-out-quint);
+  }
+
+  .toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .toast--success {
+    border-color: var(--status-success);
+  }
+
+  .toast__message {
+    margin: 0;
+  }
+
+  .toast__close {
+    min-width: 44px;
+    min-height: 44px;
+    margin: -0.4rem -0.45rem -0.4rem 0;
+    background: transparent;
+    border: 0;
+    color: var(--text-dim);
+    font-size: 1.25rem;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-sm);
+  }
+
+  .toast__close:hover {
+    color: var(--text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast {
+      transition: opacity 150ms linear;
+      transform: none;
+    }
+  }
+</style>

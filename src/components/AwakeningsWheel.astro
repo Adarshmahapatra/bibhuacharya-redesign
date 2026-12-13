@@ -1,0 +1,397 @@
+---
+import { AWAKENING_POEMS, POEMS_PAGE_COPY } from '../content/poems';
+
+interface Props {
+  idPrefix?: string;
+}
+
+const { idPrefix = 'wheel' } = Astro.props;
+const defaultPoem = AWAKENING_POEMS[0];
+---
+
+<section class="section" aria-labelledby={`${idPrefix}-heading`}>
+  <div class="container">
+    <div class="awakenings-layout">
+      <!-- Left: Orbital Wheel (Desktop/Tablet) + Celestial Compass (Mobile) -->
+      <div class="wheel-stage" data-awakenings-wheel data-reveal>
+        <div class="wheel-orbit-wrap">
+          <svg
+            class="wheel-svg"
+            viewBox="0 0 520 520"
+            width="520"
+            height="520"
+            aria-hidden="true"
+          >
+            <circle cx="260" cy="260" r="224" class="wheel-svg__ring wheel-svg__ring--outer" />
+            <circle cx="260" cy="260" r="184" class="wheel-svg__ring wheel-svg__ring--dashed" />
+            <circle cx="260" cy="260" r="102" class="wheel-svg__ring wheel-svg__ring--inner" />
+            {
+              AWAKENING_POEMS.map((_, idx) => {
+                const angleRad = ((idx * 36 - 90) * Math.PI) / 180;
+                const x1 = 260 + Math.cos(angleRad) * 102;
+                const y1 = 260 + Math.sin(angleRad) * 102;
+                const x2 = 260 + Math.cos(angleRad) * 184;
+                const y2 = 260 + Math.sin(angleRad) * 184;
+                return <line x1={x1} y1={y1} x2={x2} y2={y2} class="wheel-svg__spoke" />;
+              })
+            }
+          </svg>
+
+          <!-- Rotating 10-node ring (counter-rotated labels stay upright) -->
+          <div class="wheel-rotor" role="group" aria-label="The Ten Awakenings orbit">
+            {
+              AWAKENING_POEMS.map((poem, idx) => {
+                const angleDeg = idx * 36 - 90;
+                const angleRad = (angleDeg * Math.PI) / 180;
+                const radiusPct = 39.5;
+                const leftPct = 50 + Math.cos(angleRad) * radiusPct;
+                const topPct = 50 + Math.sin(angleRad) * radiusPct;
+                return (
+                  <div
+                    class="wheel-node-pos"
+                    style={`left: ${leftPct.toFixed(2)}%; top: ${topPct.toFixed(2)}%;`}
+                  >
+                    <a
+                      href={`/poems?awakening=${poem.slug}`}
+                      class:list={['wheel-node', { 'is-active': idx === 0 }]}
+                      aria-label={`Read Awakening poem: ${poem.theme}`}
+                      data-wheel-node
+                      data-slug={poem.slug}
+                      data-theme-name={poem.theme}
+                      data-title={poem.title}
+                      data-index={String(poem.index).padStart(2, '0')}
+                    >
+                      <span class="wheel-node__dot" aria-hidden="true" />
+                      <span class="wheel-node__label">{poem.theme}</span>
+                    </a>
+                  </div>
+                );
+              })
+            }
+          </div>
+
+          <!-- Stationary Center Hub -->
+          <div class="wheel-hub" aria-live="polite">
+            <span class="eyebrow tabular-nums" data-hub-index>
+              {String(defaultPoem.index).padStart(2, '0')} / 10
+            </span>
+            <p class="font-display wheel-hub__theme" data-hub-theme>{defaultPoem.theme}</p>
+            <p class="type-small text-dim wheel-hub__title" data-hub-title>
+              {defaultPoem.title}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Editorial Intro & Accessible 10-Node Index -->
+      <div class="awakenings-copy" data-reveal>
+        <p class="eyebrow">Philosophy in Verse</p>
+        <h2 id={`${idPrefix}-heading`} class="type-display">
+          The Ten Awakenings
+        </h2>
+        <p class="prose text-dim">
+          {POEMS_PAGE_COPY} Orbit the ten pillars of inner inquiry — each node leads to its
+          companion poem.
+        </p>
+
+        <ol class="awakening-pills" aria-label="Ten Awakenings list">
+          {
+            AWAKENING_POEMS.map((poem, idx) => (
+              <li>
+                <a
+                  href={`/poems?awakening=${poem.slug}`}
+                  class:list={['awakening-pill', { 'is-active': idx === 0 }]}
+                  data-wheel-pill
+                  data-slug={poem.slug}
+                  data-theme-name={poem.theme}
+                  data-title={poem.title}
+                  data-index={String(poem.index).padStart(2, '0')}
+                >
+                  <span class="awakening-pill__num tabular-nums">
+                    {String(poem.index).padStart(2, '0')}
+                  </span>
+                  <span class="awakening-pill__name">{poem.theme}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+
+        <div class="awakenings-actions">
+          <a href="/poems" class="btn btn--ghost">Open the Ten Awakenings →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-awakenings-wheel]').forEach((wheelRoot) => {
+    const section = wheelRoot.closest('section');
+    if (!section || section.dataset.wheelBound === 'true') return;
+    section.dataset.wheelBound = 'true';
+
+    const hubIndex = section.querySelector<HTMLElement>('[data-hub-index]');
+    const hubTheme = section.querySelector<HTMLElement>('[data-hub-theme]');
+    const hubTitle = section.querySelector<HTMLElement>('[data-hub-title]');
+    const triggers = Array.from(
+      section.querySelectorAll<HTMLAnchorElement>('[data-wheel-node], [data-wheel-pill]')
+    );
+
+    const activate = (slug: string, index: string, theme: string, title: string) => {
+      if (hubIndex) hubIndex.textContent = `${index} / 10`;
+      if (hubTheme) hubTheme.textContent = theme;
+      if (hubTitle) hubTitle.textContent = title;
+      triggers.forEach((el) => {
+        el.classList.toggle('is-active', el.dataset.slug === slug);
+      });
+    };
+
+    triggers.forEach((el) => {
+      const sync = () => {
+        activate(
+          el.dataset.slug ?? '',
+          el.dataset.index ?? '01',
+          el.dataset.themeName ?? '',
+          el.dataset.title ?? ''
+        );
+      };
+      el.addEventListener('mouseenter', sync);
+      el.addEventListener('focus', sync);
+    });
+  });
+</script>
+
+<style>
+  .awakenings-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .awakenings-layout {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    }
+  }
+
+  .wheel-stage {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .wheel-orbit-wrap {
+    position: relative;
+    width: min(100%, 490px);
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    place-items: center;
+  }
+
+  .wheel-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .wheel-svg__ring {
+    fill: none;
+    stroke: var(--border-subtle);
+    stroke-width: 1;
+  }
+
+  .wheel-svg__ring--dashed {
+    stroke: var(--border-accent);
+    stroke-dasharray: 4 7;
+  }
+
+  .wheel-svg__ring--inner {
+    stroke: var(--border-sea);
+  }
+
+  .wheel-svg__spoke {
+    stroke: var(--border-subtle);
+    stroke-width: 1;
+    opacity: 0.65;
+  }
+
+  @keyframes wheelSpin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes wheelCounterSpin {
+    from {
+      transform: translate(-50%, -50%) rotate(0deg);
+    }
+    to {
+      transform: translate(-50%, -50%) rotate(-360deg);
+    }
+  }
+
+  .wheel-rotor {
+    position: absolute;
+    inset: 0;
+    animation: wheelSpin 60s linear infinite;
+  }
+
+  .wheel-orbit-wrap:hover .wheel-rotor,
+  .wheel-orbit-wrap:focus-within .wheel-rotor,
+  .wheel-orbit-wrap:hover .wheel-node-pos,
+  .wheel-orbit-wrap:focus-within .wheel-node-pos {
+    animation-play-state: paused;
+  }
+
+  .wheel-node-pos {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    animation: wheelCounterSpin 60s linear infinite;
+  }
+
+  .wheel-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background-color: var(--bg-2);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    transition:
+      transform var(--duration-fast) var(--ease-out-quint),
+      border-color var(--duration-fast) var(--ease-out-quint),
+      color var(--duration-fast) var(--ease-out-quint);
+  }
+
+  .wheel-node:hover,
+  .wheel-node:focus-visible,
+  .wheel-node.is-active {
+    color: var(--text);
+    border-color: var(--accent);
+    transform: scale(1.06);
+  }
+
+  .wheel-node__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .wheel-hub {
+    position: relative;
+    z-index: 2;
+    width: min(56%, 210px);
+    text-align: center;
+    padding: 0.75rem;
+    display: grid;
+    gap: 0.25rem;
+    pointer-events: none;
+  }
+
+  .wheel-hub__theme {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+    line-height: 1.1;
+    color: var(--text);
+  }
+
+  .wheel-hub__title {
+    margin: 0;
+    font-style: italic;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+
+  /* On ultra-narrow viewports (< 560px), hide orbital node buttons to avoid overlap/empty labels
+     while keeping the celestial compass emblem and the 10-pill list cleanly interactive */
+  @media (max-width: 559px) {
+    .wheel-orbit-wrap {
+      width: min(100%, 250px);
+    }
+
+    .wheel-rotor {
+      display: none;
+    }
+
+    .wheel-hub {
+      width: 68%;
+    }
+  }
+
+  .awakenings-copy h2 {
+    margin: 0.4rem 0 1rem;
+  }
+
+  .awakening-pills {
+    list-style: none;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.65rem;
+  }
+
+  .awakening-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-2);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition:
+      border-color var(--duration-fast) var(--ease-out-quint),
+      transform var(--duration-fast) var(--ease-out-quint);
+  }
+
+  .awakening-pill:hover,
+  .awakening-pill:focus-visible,
+  .awakening-pill.is-active {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .awakening-pill__num {
+    font-size: 0.8125rem;
+    color: var(--accent-meta);
+  }
+
+  .awakenings-actions {
+    margin-top: 1.75rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wheel-rotor,
+    .wheel-node-pos {
+      animation: none !important;
+    }
+
+    .wheel-node:hover,
+    .wheel-node:focus-visible,
+    .wheel-node.is-active,
+    .awakening-pill:hover {
+      transform: none;
+    }
+  }
+</style>

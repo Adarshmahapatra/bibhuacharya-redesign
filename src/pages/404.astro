@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title={`404 — ${SITE.notFound.heading} — ${SITE.owner}`}
+  description="This page could not be found. Return to Bibhu Acharya’s books, poems, journal, and The Lighthouse."
+  ogImage="/og/home.png"
+  noindex={true}
+>
+  <section class="section notfound" aria-labelledby="notfound-heading">
+    <div class="container notfound__inner">
+      <svg
+        class="notfound__compass"
+        viewBox="0 0 160 160"
+        width="136"
+        height="136"
+        aria-hidden="true"
+      >
+        <circle cx="80" cy="80" r="66" stroke="currentColor" stroke-width="1" stroke-dasharray="3 7" fill="none" opacity="0.55" />
+        <circle cx="80" cy="80" r="44" stroke="currentColor" stroke-width="1" fill="none" opacity="0.3" />
+        <path d="M56 96a24 24 0 0 1 48 0" fill="currentColor" opacity="0.22" />
+        <line x1="22" y1="98" x2="138" y2="98" stroke="currentColor" stroke-width="1.2" opacity="0.8" />
+        <path d="M80 20v12M80 128v12M20 80h12M128 80h12" stroke="currentColor" stroke-width="1.2" opacity="0.5" />
+      </svg>
+
+      <p class="eyebrow tabular-nums">404 · Off the Chart</p>
+      <h1 id="notfound-heading" class="type-display notfound__title">
+        {SITE.notFound.heading}
+      </h1>
+      <p class="prose text-dim notfound__copy">
+        The route you followed does not exist on this harbor map. Set a course back to home or
+        explore the works below.
+      </p>
+
+      <div class="notfound__actions">
+        <a href="/" class="btn btn--primary">Return home →</a>
+        <a href="/books" class="btn btn--ghost">Explore Books</a>
+        <a href="/poems" class="btn btn--ghost">Ten Awakenings</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    min-height: 62dvh;
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+
+  .notfound__inner {
+    display: grid;
+    justify-items: center;
+    gap: 1.15rem;
+  }
+
+  .notfound__compass {
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+  }
+
+  .notfound__title {
+    margin: 0;
+    max-width: 18ch;
+  }
+
+  .notfound__copy {
+    margin: 0;
+    max-width: 48ch;
+  }
+
+  .notfound__actions {
+    margin-top: 0.65rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.85rem;
+  }
+</style>

@@ -1,0 +1,909 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
+import NewsletterStrip from '../components/NewsletterStrip.astro';
+import { AWAKENING_POEMS, POEMS_PAGE_COPY } from '../content/poems';
+import { SITE } from '../data/site';
+import { buildPoetryCollectionSchema } from '../lib/seo';
+
+const initialPoem = AWAKENING_POEMS[0];
+---
+
+<BaseLayout
+  title={`Poems of the Ten Awakenings — ${SITE.owner}`}
+  description="Poems of the Ten Awakenings by Bibhu Acharya: words to return to, one quiet moment at a time, across awareness, discipline, focus, love, and purpose."
+  ogImage="/og/poems.png"
+  jsonLd={buildPoetryCollectionSchema(AWAKENING_POEMS)}
+>
+  <ReadingProgress targetSelector="#poems-stage" />
+
+  <section class="section" id="poems-stage" aria-labelledby="poems-page-heading">
+    <div class="container">
+      <div class="poems-head">
+        <p class="eyebrow">Ten Awakenings</p>
+        <h1 id="poems-page-heading" class="type-display-xl poems-head__title">
+          Poems of the Ten Awakenings
+        </h1>
+        <p class="prose text-dim">{POEMS_PAGE_COPY}</p>
+        <p class="type-small text-dim poems-hint">
+          Drag the compass wheel, press arrow keys, or choose an awakening below to enter Reader Mode.
+        </p>
+      </div>
+
+      <div class="poems-workspace">
+        <!-- Interactive Draggable / Keyboard-Rotatable Wheel -->
+        <div class="interactive-wheel-col">
+          <div
+            class="interactive-wheel"
+            id="poems-wheel"
+            tabindex="0"
+            role="application"
+            aria-roledescription="interactive wheel"
+            aria-label="Ten Awakenings wheel. Use Left and Right arrow keys to rotate, or click an Awakening node to read."
+          >
+            <svg
+              class="interactive-wheel__svg"
+              viewBox="0 0 560 560"
+              width="560"
+              height="560"
+              aria-hidden="true"
+            >
+              <circle cx="280" cy="280" r="244" class="iw-ring iw-ring--outer" />
+              <circle cx="280" cy="280" r="204" class="iw-ring iw-ring--dashed" />
+              <circle cx="280" cy="280" r="112" class="iw-ring iw-ring--inner" />
+              {
+                AWAKENING_POEMS.map((_, idx) => {
+                  const rad = ((idx * 36 - 90) * Math.PI) / 180;
+                  return (
+                    <line
+                      x1={280 + Math.cos(rad) * 112}
+                      y1={280 + Math.sin(rad) * 112}
+                      x2={280 + Math.cos(rad) * 204}
+                      y2={280 + Math.sin(rad) * 204}
+                      class="iw-spoke"
+                    />
+                  );
+                })
+              }
+            </svg>
+
+            <div class="interactive-wheel__rotor" id="poems-wheel-rotor">
+              {
+                AWAKENING_POEMS.map((poem, idx) => {
+                  const rad = ((idx * 36 - 90) * Math.PI) / 180;
+                  const leftPct = 50 + Math.cos(rad) * 40;
+                  const topPct = 50 + Math.sin(rad) * 40;
+                  return (
+                    <div
+                      class="iw-node-pos"
+                      style={`left: ${leftPct.toFixed(2)}%; top: ${topPct.toFixed(2)}%;`}
+                    >
+                      <button
+                        type="button"
+                        class:list={['iw-node', { 'is-active': idx === 0 }]}
+                        aria-label={`Read poem: ${poem.theme}`}
+                        data-poem-trigger
+                        data-poem-index={idx}
+                        data-poem-slug={poem.slug}
+                      >
+                        <span class="iw-node__dot" aria-hidden="true" />
+                        <span class="iw-node__label">{poem.theme}</span>
+                      </button>
+                    </div>
+                  );
+                })
+              }
+            </div>
+
+            <div class="interactive-wheel__hub" aria-live="polite">
+              <span class="eyebrow tabular-nums" id="poems-hub-num">01 / 10</span>
+              <p class="font-display interactive-wheel__theme" id="poems-hub-theme">
+                {initialPoem.theme}
+              </p>
+              <p class="font-display interactive-wheel__title text-dim" id="poems-hub-title">
+                {initialPoem.title}
+              </p>
+              <button
+                type="button"
+                class="btn btn--primary interactive-wheel__open"
+                id="poems-hub-open"
+              >
+                Read poem
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accessible List Beside the Wheel -->
+        <ol class="awakening-directory" aria-label="All Ten Awakenings">
+          {
+            AWAKENING_POEMS.map((poem, idx) => (
+              <li>
+                <button
+                  type="button"
+                  class:list={['directory-row', { 'is-active': idx === 0 }]}
+                  data-poem-trigger
+                  data-poem-index={idx}
+                  data-poem-slug={poem.slug}
+                >
+                  <span class="eyebrow tabular-nums directory-row__num">
+                    {String(poem.index).padStart(2, '0')}
+                  </span>
+                  <span class="directory-row__body">
+                    <span class="directory-row__theme">{poem.theme}</span>
+                    <span class="font-display directory-row__title text-dim">
+                      {poem.title}
+                    </span>
+                  </span>
+                  <span class="type-small text-dim directory-row__time">{poem.readTime}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-Screen Poem Reader Overlay -->
+  <div
+    class="poem-reader"
+    id="poem-reader-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="reader-poem-title"
+    hidden
+  >
+    <div class="poem-reader__backdrop" data-reader-close></div>
+
+    <div class="poem-reader__shell">
+      <header class="poem-reader__bar container">
+        <div class="poem-reader__meta-left">
+          <svg
+            class="progress-ring"
+            width="36"
+            height="36"
+            viewBox="0 0 36 36"
+            aria-hidden="true"
+          >
+            <circle cx="18" cy="18" r="15" class="progress-ring__track" />
+            <circle
+              cx="18"
+              cy="18"
+              r="15"
+              class="progress-ring__fill"
+              id="reader-progress-ring"
+            />
+          </svg>
+          <div>
+            <p class="eyebrow tabular-nums" id="reader-theme-label">01 · Awareness</p>
+            <p class="type-small text-dim" id="reader-read-time">2 min read</p>
+          </div>
+        </div>
+
+        <div class="poem-reader__controls">
+          <button
+            type="button"
+            class="reader-tool-btn"
+            id="reader-font-dec"
+            aria-label="Decrease reading font size"
+          >
+            A-
+          </button>
+          <button
+            type="button"
+            class="reader-tool-btn"
+            id="reader-font-inc"
+            aria-label="Increase reading font size"
+          >
+            A+
+          </button>
+          <button
+            type="button"
+            class="reader-tool-btn"
+            id="reader-share-btn"
+            aria-label="Copy link to this poem"
+          >
+            Share
+          </button>
+          <button
+            type="button"
+            class="reader-tool-btn reader-tool-btn--close"
+            id="reader-close-btn"
+            data-reader-close
+            aria-label="Close poem reader"
+          >
+            ×
+          </button>
+        </div>
+      </header>
+
+      <div class="poem-reader__scroll" id="reader-scroll-area" tabindex="0">
+        <article class="poem-reader__column container">
+          <h2 id="reader-poem-title" class="type-display poem-reader__title">
+            {initialPoem.title}
+          </h2>
+          <div class="poem-reader__lines font-reading" id="reader-poem-lines"></div>
+
+          <nav class="poem-reader__pager" aria-label="Poem navigation">
+            <button type="button" class="btn btn--ghost" id="reader-prev-btn">
+              ← Previous awakening
+            </button>
+            <button type="button" class="btn btn--ghost" id="reader-next-btn">
+              Next awakening →
+            </button>
+          </nav>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <hr class="hairline" />
+  <NewsletterStrip idPrefix="lighthouse-email-poems" />
+
+  <script
+    type="application/json"
+    id="poems-data-json"
+    set:html={JSON.stringify(AWAKENING_POEMS)}
+  />
+</BaseLayout>
+
+<script>
+  import type { AwakeningPoem } from '../content/poems';
+  import { showToast } from '../lib/toast';
+
+  const dataScript = document.getElementById('poems-data-json');
+  const poems: AwakeningPoem[] = dataScript?.textContent
+    ? JSON.parse(dataScript.textContent)
+    : [];
+
+  const wheel = document.getElementById('poems-wheel');
+  const rotor = document.getElementById('poems-wheel-rotor');
+  const hubNum = document.getElementById('poems-hub-num');
+  const hubTheme = document.getElementById('poems-hub-theme');
+  const hubTitle = document.getElementById('poems-hub-title');
+  const hubOpenBtn = document.getElementById('poems-hub-open');
+  const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-poem-trigger]'));
+
+  const overlay = document.getElementById('poem-reader-overlay') as HTMLElement | null;
+  const readerTheme = document.getElementById('reader-theme-label');
+  const readerReadTime = document.getElementById('reader-read-time');
+  const readerTitle = document.getElementById('reader-poem-title');
+  const readerLines = document.getElementById('reader-poem-lines');
+  const readerScroll = document.getElementById('reader-scroll-area');
+  const progressRing = document.getElementById('reader-progress-ring') as SVGCircleElement | null;
+  const fontDecBtn = document.getElementById('reader-font-dec');
+  const fontIncBtn = document.getElementById('reader-font-inc');
+  const shareBtn = document.getElementById('reader-share-btn');
+  const closeBtn = document.getElementById('reader-close-btn');
+  const prevBtn = document.getElementById('reader-prev-btn');
+  const nextBtn = document.getElementById('reader-next-btn');
+
+  let activeIndex = 0;
+  let wheelAngleDeg = 0;
+  let lastTriggerEl: HTMLElement | null = null;
+  let readerFontRem = 1.2;
+
+  const prefersReducedMotion = () =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const applyWheelRotation = (deg: number) => {
+    wheelAngleDeg = deg;
+    if (rotor) {
+      rotor.style.transform = `rotate(${deg}deg)`;
+    }
+    document.querySelectorAll<HTMLElement>('.iw-node-pos').forEach((node) => {
+      node.style.transform = `translate(-50%, -50%) rotate(${-deg}deg)`;
+    });
+  };
+
+  const selectAwakening = (idx: number, rotateWheel = true) => {
+    if (poems.length === 0) return;
+    activeIndex = ((idx % poems.length) + poems.length) % poems.length;
+    const poem = poems[activeIndex];
+
+    if (hubNum) hubNum.textContent = `${String(poem.index).padStart(2, '0')} / 10`;
+    if (hubTheme) hubTheme.textContent = poem.theme;
+    if (hubTitle) hubTitle.textContent = poem.title;
+
+    triggers.forEach((btn) => {
+      const btnIdx = Number(btn.dataset.poemIndex);
+      btn.classList.toggle('is-active', btnIdx === activeIndex);
+    });
+
+    if (rotateWheel) {
+      applyWheelRotation(-activeIndex * 36);
+    }
+  };
+
+  const updateProgressRing = () => {
+    if (!progressRing || !readerScroll) return;
+    const circumference = 2 * Math.PI * 15;
+    progressRing.style.strokeDasharray = `${circumference}`;
+    const maxScroll = Math.max(readerScroll.scrollHeight - readerScroll.clientHeight, 1);
+    const ratio = readerScroll.scrollHeight <= readerScroll.clientHeight + 4
+      ? (activeIndex + 1) / Math.max(poems.length, 1)
+      : Math.min(Math.max(readerScroll.scrollTop / maxScroll, 0.1), 1);
+    progressRing.style.strokeDashoffset = `${circumference * (1 - ratio)}`;
+  };
+
+  const renderReaderPoem = (idx: number) => {
+    selectAwakening(idx, true);
+    const poem = poems[activeIndex];
+    if (!poem || !readerLines) return;
+
+    if (readerTheme) {
+      readerTheme.textContent = `${String(poem.index).padStart(2, '0')} · ${poem.theme}`;
+    }
+    if (readerReadTime) readerReadTime.textContent = poem.readTime;
+    if (readerTitle) readerTitle.textContent = poem.title;
+
+    readerLines.innerHTML = '';
+    const reduced = prefersReducedMotion();
+    poem.lines.forEach((lineText, lineIdx) => {
+      const p = document.createElement('p');
+      p.className = 'poem-reader__line';
+      p.textContent = lineText;
+      if (!reduced) {
+        p.style.setProperty('--line-delay', `${Math.min(lineIdx * 10, 260)}ms`);
+      } else {
+        p.style.opacity = '1';
+      }
+      readerLines.appendChild(p);
+    });
+
+    if (!reduced) {
+      requestAnimationFrame(() => {
+        readerLines.classList.add('is-revealed');
+      });
+    } else {
+      readerLines.classList.add('is-revealed');
+    }
+
+    if (readerScroll) readerScroll.scrollTop = 0;
+    updateProgressRing();
+  };
+
+  const openReader = (idx: number, sourceEl?: HTMLElement | null) => {
+    if (!overlay) return;
+    lastTriggerEl = sourceEl ?? (document.activeElement as HTMLElement | null);
+    readerLines?.classList.remove('is-revealed');
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    renderReaderPoem(idx);
+    requestAnimationFrame(() => {
+      overlay.classList.add('is-open');
+      closeBtn?.focus();
+    });
+  };
+
+  const closeReader = () => {
+    if (!overlay || overlay.hidden) return;
+    overlay.classList.remove('is-open');
+    document.body.style.overflow = '';
+    const finish = () => {
+      overlay.hidden = true;
+      lastTriggerEl?.focus();
+    };
+    if (prefersReducedMotion()) {
+      finish();
+    } else {
+      window.setTimeout(finish, 220);
+    }
+  };
+
+  // Trigger selection & open
+  triggers.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.poemIndex ?? 0);
+      openReader(idx, btn);
+    });
+  });
+
+  hubOpenBtn?.addEventListener('click', () => openReader(activeIndex, hubOpenBtn));
+
+  // Pointer drag spinning on the wheel
+  if (wheel) {
+    let dragging = false;
+    let startPointerAngle = 0;
+    let startWheelAngle = 0;
+    let moved = false;
+
+    const getAngle = (clientX: number, clientY: number) => {
+      const rect = wheel.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+    };
+
+    wheel.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('button')) return;
+      dragging = true;
+      moved = false;
+      startPointerAngle = getAngle(e.clientX, e.clientY);
+      startWheelAngle = wheelAngleDeg;
+      wheel.setPointerCapture(e.pointerId);
+    });
+
+    wheel.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const delta = getAngle(e.clientX, e.clientY) - startPointerAngle;
+      if (Math.abs(delta) > 3) moved = true;
+      applyWheelRotation(startWheelAngle + delta);
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      if (moved && poems.length > 0) {
+        const snappedIndex = Math.round(-wheelAngleDeg / 36);
+        selectAwakening(snappedIndex, true);
+      }
+    };
+
+    wheel.addEventListener('pointerup', endDrag);
+    wheel.addEventListener('pointercancel', endDrag);
+
+    // Keyboard rotation
+    wheel.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectAwakening(activeIndex + 1, true);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectAwakening(activeIndex - 1, true);
+      } else if (e.key === 'Enter' && document.activeElement === wheel) {
+        e.preventDefault();
+        openReader(activeIndex, wheel);
+      }
+    });
+  }
+
+  // Reader Controls
+  overlay?.querySelectorAll('[data-reader-close]').forEach((el) => {
+    el.addEventListener('click', closeReader);
+  });
+
+  prevBtn?.addEventListener('click', () => {
+    readerLines?.classList.remove('is-revealed');
+    renderReaderPoem(activeIndex - 1);
+  });
+
+  nextBtn?.addEventListener('click', () => {
+    readerLines?.classList.remove('is-revealed');
+    renderReaderPoem(activeIndex + 1);
+  });
+
+  const applyReaderFont = () => {
+    if (readerLines) {
+      readerLines.style.fontSize = `${readerFontRem.toFixed(2)}rem`;
+    }
+  };
+
+  fontDecBtn?.addEventListener('click', () => {
+    readerFontRem = Math.max(0.95, readerFontRem - 0.1);
+    applyReaderFont();
+  });
+
+  fontIncBtn?.addEventListener('click', () => {
+    readerFontRem = Math.min(1.65, readerFontRem + 0.1);
+    applyReaderFont();
+  });
+
+  shareBtn?.addEventListener('click', async () => {
+    const poem = poems[activeIndex];
+    if (!poem) return;
+    const url = `${window.location.origin}/poems?awakening=${poem.slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(`Link copied for “${poem.theme}”.`, 'success');
+    } catch {
+      showToast(`Share URL: ${url}`, 'info');
+    }
+  });
+
+  readerScroll?.addEventListener('scroll', updateProgressRing, { passive: true });
+
+  document.addEventListener('keydown', (event) => {
+    if (!overlay || overlay.hidden) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeReader();
+    } else if (event.key === 'ArrowRight') {
+      readerLines?.classList.remove('is-revealed');
+      renderReaderPoem(activeIndex + 1);
+    } else if (event.key === 'ArrowLeft') {
+      readerLines?.classList.remove('is-revealed');
+      renderReaderPoem(activeIndex - 1);
+    }
+  });
+
+  // Deep-link support (?awakening=pain)
+  const params = new URLSearchParams(window.location.search);
+  const requested = params.get('awakening');
+  if (requested) {
+    const matchIdx = poems.findIndex((p) => p.slug === requested);
+    if (matchIdx >= 0) {
+      openReader(matchIdx);
+    }
+  }
+</script>
+
+<style>
+  .poems-head__title {
+    margin: 0.45rem 0 0.85rem;
+  }
+
+  .poems-hint {
+    margin-bottom: 0;
+  }
+
+  .poems-workspace {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .poems-workspace {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+  }
+
+  .interactive-wheel-col {
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .interactive-wheel {
+    position: relative;
+    width: min(100%, 540px);
+    aspect-ratio: 1 / 1;
+    display: grid;
+    place-items: center;
+    cursor: grab;
+    touch-action: pan-y;
+    border-radius: 50%;
+  }
+
+  .interactive-wheel:active {
+    cursor: grabbing;
+  }
+
+  .interactive-wheel__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .iw-ring {
+    fill: none;
+    stroke: var(--border-subtle);
+    stroke-width: 1;
+  }
+
+  .iw-ring--dashed {
+    stroke: var(--border-accent);
+    stroke-dasharray: 4 7;
+  }
+
+  .iw-ring--inner {
+    stroke: var(--border-sea);
+  }
+
+  .iw-spoke {
+    stroke: var(--border-subtle);
+    stroke-width: 1;
+    opacity: 0.65;
+  }
+
+  .interactive-wheel__rotor {
+    position: absolute;
+    inset: 0;
+    transition: transform 420ms var(--ease-out-quint);
+  }
+
+  .iw-node-pos {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    transition: transform 420ms var(--ease-out-quint);
+  }
+
+  .iw-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-2);
+    color: var(--text-dim);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      border-color var(--duration-fast) var(--ease-out-quint),
+      color var(--duration-fast) var(--ease-out-quint),
+      transform var(--duration-fast) var(--ease-out-quint);
+  }
+
+  .iw-node:hover,
+  .iw-node.is-active {
+    border-color: var(--accent);
+    color: var(--text);
+    transform: scale(1.06);
+  }
+
+  .iw-node__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .interactive-wheel__hub {
+    position: relative;
+    z-index: 2;
+    width: min(56%, 220px);
+    text-align: center;
+    display: grid;
+    gap: 0.35rem;
+    justify-items: center;
+  }
+
+  .interactive-wheel__theme {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+    line-height: 1.1;
+  }
+
+  .interactive-wheel__title {
+    margin: 0;
+    font-style: italic;
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+
+  .interactive-wheel__open {
+    margin-top: 0.35rem;
+    min-height: 44px;
+    padding: 0.45rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 559px) {
+    .interactive-wheel {
+      width: min(100%, 270px);
+    }
+
+    .interactive-wheel__rotor {
+      display: none;
+    }
+
+    .interactive-wheel__hub {
+      width: 68%;
+    }
+  }
+
+  .awakening-directory {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .directory-row {
+    width: 100%;
+    min-height: 52px;
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-2);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color var(--duration-fast) var(--ease-out-quint),
+      transform var(--duration-fast) var(--ease-out-quint);
+  }
+
+  .directory-row:hover,
+  .directory-row.is-active {
+    border-color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  .directory-row__body {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .directory-row__theme {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .directory-row__title {
+    font-style: italic;
+    font-size: 0.95rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Reader Overlay */
+  .poem-reader {
+    position: fixed;
+    inset: 0;
+    z-index: 850;
+    display: grid;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms var(--ease-out-quint);
+  }
+
+  .poem-reader[hidden] {
+    display: none;
+  }
+
+  .poem-reader.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .poem-reader__backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: var(--bg-overlay);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .poem-reader__shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    width: 100%;
+  }
+
+  .poem-reader__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .poem-reader__meta-left {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .poem-reader__meta-left p {
+    margin: 0;
+  }
+
+  .progress-ring {
+    transform: rotate(-90deg);
+  }
+
+  .progress-ring__track {
+    fill: none;
+    stroke: var(--border-subtle);
+    stroke-width: 2.2;
+  }
+
+  .progress-ring__fill {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 180ms linear;
+  }
+
+  .poem-reader__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .reader-tool-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-2);
+    color: var(--text);
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .reader-tool-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .reader-tool-btn--close {
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+
+  .poem-reader__scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .poem-reader__column {
+    max-width: 68ch;
+  }
+
+  .poem-reader__title {
+    margin: 0 0 2rem;
+    font-style: italic;
+  }
+
+  .poem-reader__lines {
+    font-size: 1.2rem;
+    line-height: 1.85;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  :global(.poem-reader__line) {
+    margin: 0;
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 360ms var(--ease-out-quint) var(--line-delay, 0ms),
+      transform 360ms var(--ease-out-quint) var(--line-delay, 0ms);
+  }
+
+  :global(.poem-reader__lines.is-revealed .poem-reader__line) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .poem-reader__pager {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.85rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .interactive-wheel__rotor,
+    .iw-node-pos,
+    .directory-row,
+    .poem-reader,
+    .progress-ring__fill,
+    :global(.poem-reader__line) {
+      transition: none !important;
+      transform: none !important;
+    }
+
+    :global(.poem-reader__line) {
+      opacity: 1 !important;
+    }
+  }
+</style>

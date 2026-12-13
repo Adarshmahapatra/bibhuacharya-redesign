@@ -1,0 +1,132 @@
+---
+import { JOURNAL_ENTRIES, JOURNAL_INTRO } from '../content/journal';
+---
+
+<section class="section" aria-labelledby="journal-preview-heading">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <p class="eyebrow">Reflections</p>
+        <h2 id="journal-preview-heading" class="type-display">From the Journal</h2>
+        <p class="text-dim journal-intro">{JOURNAL_INTRO}</p>
+      </div>
+      <a href="/journal" class="link-draw">Read all reflections →</a>
+    </div>
+
+    <div class="journal-grid" data-reveal-group>
+      {
+        JOURNAL_ENTRIES.map((entry) => (
+          <article class="surface-card surface-card--interactive journal-card" data-reveal>
+            <div class="journal-card__top">
+              <span
+                class="font-display journal-card__num tabular-nums"
+                data-counter
+                data-counter-target={entry.number}
+              >
+                {entry.number}
+              </span>
+              <span class="journal-card__chip type-small">{entry.category}</span>
+            </div>
+
+            <h3 class="type-h3 journal-card__title">{entry.title}</h3>
+            <p class="text-dim journal-card__excerpt">{entry.excerpt}</p>
+
+            <div class="journal-card__meta type-small text-dim">
+              <span>{entry.dateLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span>{entry.readTime}</span>
+            </div>
+
+            <a href={`/journal#${entry.slug}`} class="link-draw type-small journal-card__link">
+              Read reflection →
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .section-header h2 {
+    margin: 0.4rem 0 0.4rem;
+  }
+
+  .journal-intro {
+    margin: 0;
+  }
+
+  .journal-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .journal-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .journal-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .journal-card:hover {
+    box-shadow: var(--shadow-card), var(--shadow-glow);
+  }
+
+  .journal-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .journal-card__num {
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .journal-card__chip {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent-meta);
+    border: 1px solid var(--border-sea);
+    border-radius: 999px;
+    padding: 0.2rem 0.65rem;
+  }
+
+  .journal-card__title {
+    margin: 0;
+  }
+
+  .journal-card__excerpt {
+    margin: 0;
+    flex: 1 0 auto;
+  }
+
+  .journal-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .journal-card__link {
+    align-self: flex-start;
+    min-height: 44px;
+  }
+</style>

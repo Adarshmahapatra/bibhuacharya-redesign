@@ -1,0 +1,258 @@
+---
+import { BOOKS } from '../content/books';
+import BookCountdown from './BookCountdown.astro';
+
+const featuredBooks = BOOKS.filter((b) => b.featured);
+const workshopBooks = BOOKS.filter((b) => !b.featured);
+---
+
+<section class="section" aria-labelledby="books-preview-heading">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <p class="eyebrow">The Workshop</p>
+        <h2 id="books-preview-heading" class="type-display">Books &amp; Forthcoming Works</h2>
+      </div>
+      <a href="/books" class="link-draw">Explore all books →</a>
+    </div>
+
+    <div class="books-featured" data-reveal-group>
+      {
+        featuredBooks.map((book, idx) => (
+          <article
+            class="surface-card surface-card--interactive book-feature"
+            data-reveal
+          >
+            <div class="book-feature__cover" aria-label={`${book.title} cover placeholder`}>
+              <div class="book-feature__sun-motif" aria-hidden="true">
+                <span class="book-feature__sun-ring"></span>
+                <span class="book-feature__sun-core"></span>
+              </div>
+              <span class="type-small book-feature__cover-note">
+                {book.coverPlaceholderNote}
+              </span>
+            </div>
+
+            <div class="book-feature__body">
+              <div class="book-feature__meta">
+                <span class="eyebrow tabular-nums">
+                  0{idx + 1} · {book.status}
+                </span>
+              </div>
+              <h3 class="type-h2 book-feature__title">{book.title}</h3>
+              {book.subtitle && (
+                <p class="font-display book-feature__subtitle">{book.subtitle}</p>
+              )}
+              <p class="text-dim book-feature__summary">{book.summary}</p>
+
+              {book.releaseDateIso && (
+                <BookCountdown targetIso={book.releaseDateIso} />
+              )}
+
+              <div class="book-feature__actions">
+                <a
+                  href="#lighthouse"
+                  class="btn btn--primary"
+                  data-focus-target="lighthouse-email-hero"
+                >
+                  Notify me at launch
+                </a>
+                <a href={`/books#${book.slug}`} class="link-draw type-small">
+                  Read details →
+                </a>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="workshop-strip" data-reveal>
+      <p class="eyebrow workshop-strip__label">From the workshop</p>
+      <div class="workshop-grid" data-reveal-group>
+        {
+          workshopBooks.map((book) => (
+            <a
+              href={`/books#${book.slug}`}
+              class="surface-card surface-card--interactive workshop-chip"
+              data-reveal
+            >
+              <span class="type-small workshop-chip__status">
+                {book.genre ? `${book.genre} · ` : ''}{book.status}
+              </span>
+              <h3 class="type-h3 workshop-chip__title">{book.title}</h3>
+              {book.subtitle && (
+                <p class="type-small text-dim workshop-chip__sub">{book.subtitle}</p>
+              )}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .section-header h2 {
+    margin: 0.4rem 0 0;
+  }
+
+  .books-featured {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  @media (min-width: 960px) {
+    .books-featured {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .book-feature {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 560px) {
+    .book-feature {
+      grid-template-columns: 165px minmax(0, 1fr);
+    }
+  }
+
+  .book-feature:hover {
+    box-shadow: var(--shadow-card), var(--shadow-glow);
+  }
+
+  .book-feature__cover {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-accent);
+    background: radial-gradient(
+      circle at 50% 42%,
+      rgba(201, 168, 76, 0.2),
+      rgba(44, 83, 100, 0.25) 55%,
+      #0a0f14 100%
+    );
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0.75rem;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .book-feature__sun-motif {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    margin-top: 1.25rem;
+    display: grid;
+    place-items: center;
+  }
+
+  .book-feature__sun-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(201, 168, 76, 0.55);
+  }
+
+  .book-feature__sun-core {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffe49c 0%, #c9a84c 70%, #8a5422 100%);
+  }
+
+  .book-feature__cover-note {
+    color: #d9c58a;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  .book-feature__body {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .book-feature__title {
+    margin: 0;
+  }
+
+  .book-feature__subtitle {
+    margin: -0.35rem 0 0;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--accent-meta);
+  }
+
+  .book-feature__summary {
+    margin: 0;
+  }
+
+  .book-feature__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.25rem;
+  }
+
+  .workshop-strip {
+    margin-top: 2.5rem;
+  }
+
+  .workshop-strip__label {
+    margin-bottom: 1rem;
+  }
+
+  .workshop-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 720px) {
+    .workshop-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .workshop-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    text-decoration: none;
+    color: inherit;
+    padding: 1.25rem;
+  }
+
+  .workshop-chip:hover {
+    box-shadow: var(--shadow-card), var(--shadow-glow);
+  }
+
+  .workshop-chip__status {
+    color: var(--accent-meta);
+  }
+
+  .workshop-chip__title {
+    margin: 0;
+  }
+
+  .workshop-chip__sub {
+    margin: 0;
+  }
+</style>

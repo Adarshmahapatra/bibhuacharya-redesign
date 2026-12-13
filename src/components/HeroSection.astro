@@ -1,0 +1,125 @@
+---
+import { SITE } from '../data/site';
+import Hero3D from './Hero3D.astro';
+---
+
+<section class="hero" aria-labelledby="hero-heading">
+  <Hero3D />
+
+  <div class="container hero__inner">
+    <div class="hero__copy">
+      <p class="eyebrow hero__eyebrow">
+        {SITE.owner.toUpperCase()} — {SITE.roleLine}
+      </p>
+      <h1 id="hero-heading" class="type-display-xl hero__title">
+        “{SITE.tagline}”
+      </h1>
+      <p class="prose hero__lead">
+        {SITE.mission}
+      </p>
+      <div class="hero__actions">
+        <a
+          href="#lighthouse"
+          class="btn btn--primary"
+          data-focus-target="lighthouse-email-hero"
+        >
+          <span>{SITE.newsletter.heroCta}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="/about" class="btn btn--ghost">Meet the author</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero__cue" aria-hidden="true">
+    <span class="type-small hero__cue-label">Scroll</span>
+    <div class="breathing-line"></div>
+  </div>
+</section>
+
+<script>
+  // Smooth focus transfer when clicking hero email-capture CTA
+  document.querySelectorAll<HTMLAnchorElement>('[data-focus-target]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const targetId = link.dataset.focusTarget;
+      const input = targetId ? document.getElementById(targetId) : null;
+      const section = document.getElementById('lighthouse');
+      if (!input || !section) return;
+      event.preventDefault();
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      section.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      window.setTimeout(() => input.focus({ preventScroll: true }), reduced ? 0 : 420);
+    });
+  });
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: calc(100dvh - var(--header-height));
+    min-height: clamp(540px, calc(100dvh - var(--header-height)), 920px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: clamp(3rem, 7vw, 5.5rem) 1.25rem;
+    overflow: hidden;
+  }
+
+  .hero__inner {
+    position: relative;
+    z-index: 1;
+    margin-block: auto;
+  }
+
+  .hero__copy {
+    max-width: 42rem;
+    display: grid;
+    gap: 1.35rem;
+  }
+
+  .hero__eyebrow {
+    margin: 0;
+  }
+
+  .hero__title {
+    margin: 0;
+    color: var(--text);
+  }
+
+  .hero__lead {
+    margin: 0;
+    color: var(--text-dim);
+    max-width: 46ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    padding-top: 0.4rem;
+  }
+
+  .hero__cue {
+    position: relative;
+    z-index: 1;
+    margin-top: 2rem;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .hero__cue-label {
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-meta);
+    font-size: 0.8125rem;
+  }
+
+  @media (max-width: 540px) {
+    .hero__actions .btn {
+      width: 100%;
+    }
+  }
+</style>

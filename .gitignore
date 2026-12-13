@@ -1,0 +1,14 @@
+# Dependencies & build output
+node_modules/
+dist/
+.astro/
+.tmp-lighthouse/
+
+# Netlify local link state (never commit)
+.netlify/
+
+# OS & env files
+.env
+.env.*
+.DS_Store
+Thumbs.db

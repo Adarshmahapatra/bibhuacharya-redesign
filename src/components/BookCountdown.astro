@@ -1,0 +1,149 @@
+---
+import { SITE } from '../data/site';
+import { computeCountdown } from '../lib/countdown';
+
+interface Props {
+  targetIso?: string;
+  heading?: string;
+}
+
+const {
+  targetIso = SITE.featuredBook.releaseDateIso,
+  heading = SITE.featuredBook.countdownHeading,
+} = Astro.props;
+
+const initial = computeCountdown(targetIso);
+---
+
+<div class="countdown" data-countdown data-target-iso={targetIso}>
+  <p class="type-small countdown__heading" data-countdown-heading>
+    {initial.launched ? 'OUT NOW — get your copy' : heading}
+  </p>
+
+  <div class="countdown__grid tabular-nums" data-countdown-grid hidden={initial.launched}>
+    <div class="countdown__unit">
+      <span class="countdown__value font-display" data-unit="days">{initial.days}</span>
+      <span class="countdown__label type-small text-dim">Days</span>
+    </div>
+    <div class="countdown__unit">
+      <span class="countdown__value font-display" data-unit="hours">{initial.hours}</span>
+      <span class="countdown__label type-small text-dim">Hours</span>
+    </div>
+    <div class="countdown__unit">
+      <span class="countdown__value font-display" data-unit="minutes">{initial.minutes}</span>
+      <span class="countdown__label type-small text-dim">Min</span>
+    </div>
+    <div class="countdown__unit">
+      <span class="countdown__value font-display" data-unit="seconds">{initial.seconds}</span>
+      <span class="countdown__label type-small text-dim">Sec</span>
+    </div>
+  </div>
+
+  <p class="countdown__launched font-display" data-countdown-launched hidden={!initial.launched}>
+    OUT NOW — get your copy
+  </p>
+</div>
+
+<script>
+  import { computeCountdown } from '../lib/countdown';
+
+  document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((root) => {
+    if (root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+
+    const targetIso = root.dataset.targetIso;
+    if (!targetIso) return;
+
+    const daysEl = root.querySelector<HTMLElement>('[data-unit="days"]');
+    const hoursEl = root.querySelector<HTMLElement>('[data-unit="hours"]');
+    const minutesEl = root.querySelector<HTMLElement>('[data-unit="minutes"]');
+    const secondsEl = root.querySelector<HTMLElement>('[data-unit="seconds"]');
+    const gridEl = root.querySelector<HTMLElement>('[data-countdown-grid]');
+    const launchedEl = root.querySelector<HTMLElement>('[data-countdown-launched]');
+    const headingEl = root.querySelector<HTMLElement>('[data-countdown-heading]');
+
+    const tick = () => {
+      const snap = computeCountdown(targetIso);
+      if (snap.launched) {
+        if (gridEl) gridEl.hidden = true;
+        if (launchedEl) launchedEl.hidden = false;
+        if (headingEl) headingEl.textContent = '17 December 2026';
+        return true;
+      }
+      if (daysEl) daysEl.textContent = snap.days;
+      if (hoursEl) hoursEl.textContent = snap.hours;
+      if (minutesEl) minutesEl.textContent = snap.minutes;
+      if (secondsEl) secondsEl.textContent = snap.seconds;
+      return false;
+    };
+
+    const startTicking = () => {
+      const done = tick();
+      if (!done) {
+        const timer = window.setInterval(() => {
+          if (tick()) window.clearInterval(timer);
+        }, 1000);
+      }
+    };
+
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(startTicking, { timeout: 1500 });
+    } else {
+      window.setTimeout(startTicking, 120);
+    }
+  });
+</script>
+
+<style>
+  .countdown {
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg);
+  }
+
+  .countdown__heading {
+    margin: 0 0 0.6rem;
+    color: var(--accent-meta);
+    letter-spacing: 0.04em;
+  }
+
+  .countdown__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .countdown__grid[hidden],
+  .countdown__launched[hidden] {
+    display: none;
+  }
+
+  .countdown__unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.35rem 0.25rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-2);
+  }
+
+  .countdown__value {
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--accent);
+  }
+
+  .countdown__label {
+    font-size: 0.8125rem;
+    margin-top: 0.15rem;
+  }
+
+  .countdown__launched {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+</style>

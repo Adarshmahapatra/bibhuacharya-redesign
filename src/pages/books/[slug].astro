@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BookCountdown from '../../components/BookCountdown.astro';
+import NewsletterStrip from '../../components/NewsletterStrip.astro';
+import { BOOKS, type BookItem } from '../../content/books';
+import { SITE } from '../../data/site';
+import { buildBookSchema } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return BOOKS.map((book) => ({
+    params: { slug: book.slug },
+    props: { book },
+  }));
+}
+
+interface Props {
+  book: BookItem;
+}
+
+const { book } = Astro.props;
+const bookOgImage =
+  book.slug === '1600-mega-joules' || book.slug === 'the-man-who-doubted-the-horizon'
+    ? `/og/book-${book.slug}.png`
+    : '/og/books.png';
+const bookDescription = `${book.title}${book.subtitle ? `: ${book.subtitle}` : ''} by Bibhu Acharya — ${book.status}. Reserve your place under the sun for launch notes and updates.`.slice(0, 160);
+---
+
+<BaseLayout
+  title={`${book.title} — ${SITE.owner}`}
+  description={bookDescription}
+  ogImage={bookOgImage}
+  ogType="book"
+  jsonLd={buildBookSchema(book)}
+>
+  <section class="section" aria-labelledby="single-book-heading">
+    <div class="container single-book__grid">
+      <div class="single-book__cover" role="img" aria-label={`${book.title} cover placeholder`}>
+        <p class="font-display single-book__cover-title">{book.title}</p>
+        <span class="type-small single-book__cover-note">{book.coverPlaceholderNote}</span>
+      </div>
+
+      <div class="single-book__body">
+        <a href="/books" class="link-draw type-small">← All books</a>
+        <p class="eyebrow single-book__status">
+          {book.genre ? `${book.genre} · ` : ''}{book.status}
+        </p>
+        <h1 id="single-book-heading" class="type-display-xl single-book__title">
+          {book.title}
+        </h1>
+        {book.subtitle && (
+          <p class="font-display single-book__subtitle">{book.subtitle}</p>
+        )}
+        <p class="prose text-dim">{book.summary}</p>
+
+        {book.releaseDateIso && <BookCountdown targetIso={book.releaseDateIso} />}
+
+        <div class="surface-card single-book__notes">
+          <p class="eyebrow">Publication Notes</p>
+          <p class="type-small text-dim">{book.retailerPlaceholderNote}</p>
+          <p class="type-small text-dim">
+            [PLACEHOLDER: chapter preview, ISBN, and retailer links to be supplied before launch.]
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+  <NewsletterStrip idPrefix={`lighthouse-email-book-${book.slug}`} />
+</BaseLayout>
+
+<style>
+  .single-book__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  @media (min-width: 860px) {
+    .single-book__grid {
+      grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    }
+  }
+
+  .single-book__cover {
+    aspect-ratio: 2 / 3;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-accent);
+    background: radial-gradient(
+      circle at 50% 42%,
+      rgba(201, 168, 76, 0.2),
+      rgba(44, 83, 100, 0.28) 58%,
+      #0a0f14 100%
+    );
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+  }
+
+  .single-book__cover-title {
+    margin: 0;
+    font-size: 1.7rem;
+    color: #e9e2d0;
+  }
+
+  .single-book__cover-note {
+    color: #d9c58a;
+  }
+
+  .single-book__body {
+    display: grid;
+    gap: 1.15rem;
+    justify-items: start;
+  }
+
+  .single-book__status {
+    margin: 0.5rem 0 0;
+  }
+
+  .single-book__title {
+    margin: 0;
+  }
+
+  .single-book__subtitle {
+    margin: -0.5rem 0 0;
+    font-style: italic;
+    font-size: clamp(1.3rem, 2.3vw, 1.75rem);
+    color: var(--accent-meta);
+  }
+
+  .single-book__notes {
+    width: 100%;
+    max-width: 56ch;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .single-book__notes p {
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,227 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BookCountdown from '../components/BookCountdown.astro';
+import NewsletterStrip from '../components/NewsletterStrip.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
+import { BOOKS } from '../content/books';
+import { SITE } from '../data/site';
+import { buildBookSchema } from '../lib/seo';
+---
+
+<BaseLayout
+  title={`Books — ${SITE.owner}`}
+  description="Explore 1600 Mega Joules: Awaken the Hidden Sun Within, releasing 17 December 2026, alongside The Man Who Doubted the Horizon and works in progress."
+  ogImage="/og/books.png"
+  jsonLd={BOOKS.map((book) => buildBookSchema(book))}
+>
+  <ReadingProgress targetSelector="#books-workshop" />
+
+  <section class="section section--tight" aria-labelledby="books-hero-heading">
+    <div class="container">
+      <p class="eyebrow">The Workshop</p>
+      <h1 id="books-hero-heading" class="type-display-xl books-hero__title">
+        Books &amp; Works in Progress
+      </h1>
+      <p class="prose text-dim">
+        Five vessels in various stages of passage — led by the debut release of{' '}
+        <em>{SITE.featuredBook.title}</em> on 17 December 2026.
+      </p>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <div id="books-workshop">
+    {
+      BOOKS.map((book, idx) => (
+        <section
+          id={book.slug}
+          class:list={['section book-band', { 'book-band--alt': idx % 2 === 1 }]}
+          aria-labelledby={`book-title-${book.slug}`}
+        >
+          <div class:list={['container book-band__grid', { 'is-reversed': idx % 2 === 1 }]}>
+            <div class="book-band__cover" role="img" aria-label={`${book.title} cover placeholder`}>
+              <div class="book-band__sun" aria-hidden="true">
+                <span class="book-band__ring" />
+                <span class="book-band__disc" />
+              </div>
+              <p class="font-display book-band__cover-title">{book.title}</p>
+              <span class="type-small book-band__cover-note">{book.coverPlaceholderNote}</span>
+            </div>
+
+            <div class="book-band__content">
+              <p class="eyebrow tabular-nums">
+                0{idx + 1} · {book.genre ? `${book.genre} · ` : ''}{book.status}
+              </p>
+              <h2 id={`book-title-${book.slug}`} class="type-display book-band__title">
+                {book.title}
+              </h2>
+              {book.subtitle && (
+                <p class="font-display book-band__subtitle">{book.subtitle}</p>
+              )}
+              <p class="prose text-dim">{book.summary}</p>
+
+              {book.releaseDateIso && (
+                <div class="book-band__countdown">
+                  <BookCountdown targetIso={book.releaseDateIso} />
+                </div>
+              )}
+
+              <blockquote class="book-band__quote font-display">
+                “[PLACEHOLDER: book excerpt or epigraph to be supplied by the author.]”
+              </blockquote>
+
+              <div class="book-band__retailers">
+                <span class="type-small retailer-chip">{book.retailerPlaceholderNote}</span>
+              </div>
+
+              <div class="book-band__actions">
+                <a href={`/books/${book.slug}`} class="btn btn--primary">
+                  Open book page →
+                </a>
+                <a href="#books-lighthouse" class="btn btn--ghost">
+                  Notify me at launch
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <hr class="hairline" />
+  <div id="books-lighthouse">
+    <NewsletterStrip idPrefix="lighthouse-email-books" />
+  </div>
+</BaseLayout>
+
+<style>
+  .books-hero__title {
+    margin: 0.45rem 0 1rem;
+  }
+
+  .book-band {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .book-band--alt {
+    background-color: var(--bg-2);
+  }
+
+  .book-band__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .book-band__grid {
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    }
+
+    .book-band__grid.is-reversed .book-band__cover {
+      order: 2;
+    }
+  }
+
+  .book-band__cover {
+    width: min(100%, 340px);
+    margin-inline: auto;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-accent);
+    background: radial-gradient(
+      circle at 50% 42%,
+      rgba(201, 168, 76, 0.2),
+      rgba(44, 83, 100, 0.26) 58%,
+      #0a0f14 100%
+    );
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    box-shadow: var(--shadow-card);
+  }
+
+  .book-band__sun {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    margin-top: 1.5rem;
+    display: grid;
+    place-items: center;
+  }
+
+  .book-band__ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(201, 168, 76, 0.55);
+  }
+
+  .book-band__disc {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffe49c 0%, #c9a84c 72%, #8a5422 100%);
+  }
+
+  .book-band__cover-title {
+    margin: 0;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    color: #e9e2d0;
+  }
+
+  .book-band__cover-note {
+    color: #d9c58a;
+  }
+
+  .book-band__content {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .book-band__title {
+    margin: 0;
+  }
+
+  .book-band__subtitle {
+    margin: -0.45rem 0 0;
+    font-style: italic;
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+    color: var(--accent-meta);
+  }
+
+  .book-band__countdown {
+    max-width: 460px;
+  }
+
+  .book-band__quote {
+    margin: 0.25rem 0 0;
+    padding-left: 1rem;
+    border-left: 2px solid var(--accent);
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--text);
+  }
+
+  .retailer-chip {
+    display: inline-block;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    border: 1px dashed var(--border-accent);
+    color: var(--text-dim);
+  }
+
+  .book-band__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 0.4rem;
+  }
+</style>

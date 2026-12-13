@@ -1,0 +1,163 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterStrip from '../../components/NewsletterStrip.astro';
+import ReadingProgress from '../../components/ReadingProgress.astro';
+import { JOURNAL_ENTRIES, type JournalEntry } from '../../content/journal';
+import { SITE } from '../../data/site';
+import { buildArticleSchema } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return JOURNAL_ENTRIES.map((entry, idx) => ({
+    params: { slug: entry.slug },
+    props: {
+      entry,
+      prevEntry: idx > 0 ? JOURNAL_ENTRIES[idx - 1] : null,
+      nextEntry: idx < JOURNAL_ENTRIES.length - 1 ? JOURNAL_ENTRIES[idx + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  entry: JournalEntry;
+  prevEntry: JournalEntry | null;
+  nextEntry: JournalEntry | null;
+}
+
+const { entry, prevEntry, nextEntry } = Astro.props;
+---
+
+<BaseLayout
+  title={`${entry.title} — Journal — ${SITE.owner}`}
+  description={`${entry.title} — a reflection on ${entry.category} by Bibhu Acharya (${entry.readTime}). Exploring life, wisdom, and human potential.`.slice(0, 160)}
+  ogImage="/og/journal.png"
+  ogType="article"
+  jsonLd={buildArticleSchema(entry)}
+>
+  <ReadingProgress targetSelector="#article-body" />
+
+  <article class="section article-shell" id="article-body" aria-labelledby="article-heading">
+    <div class="container article-container">
+      <a href="/journal" class="link-draw type-small">← All reflections</a>
+
+      <header class="article-header">
+        <p class="eyebrow tabular-nums">
+          {entry.number} · {entry.category} · {entry.readTime}
+        </p>
+        <h1 id="article-heading" class="type-display article-title">
+          {entry.title}
+        </h1>
+        <p class="type-small text-dim">{entry.dateLabel}</p>
+      </header>
+
+      <hr class="hairline" />
+
+      <div class="prose article-prose">
+        {
+          entry.body.map((paragraph, pIdx) => (
+            <p class={pIdx === 0 ? 'article-dropcap' : undefined}>{paragraph}</p>
+          ))
+        }
+      </div>
+
+      <blockquote class="article-pullquote font-display">
+        “[PLACEHOLDER: featured pull-quote from this essay to be supplied by the author.]”
+      </blockquote>
+
+      <nav class="article-pager" aria-label="Adjacent journal entries">
+        {
+          prevEntry ? (
+            <a href={`/journal/${prevEntry.slug}`} class="surface-card article-pager__card">
+              <span class="eyebrow">← Previous</span>
+              <span class="font-display article-pager__title">{prevEntry.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          nextEntry && (
+            <a href={`/journal/${nextEntry.slug}`} class="surface-card article-pager__card article-pager__card--next">
+              <span class="eyebrow">Next →</span>
+              <span class="font-display article-pager__title">{nextEntry.title}</span>
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </article>
+
+  <hr class="hairline" />
+  <NewsletterStrip idPrefix={`lighthouse-email-article-${entry.slug}`} compact />
+</BaseLayout>
+
+<style>
+  .article-container {
+    max-width: 780px;
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+
+  .article-header {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 0.5rem;
+  }
+
+  .article-title {
+    margin: 0;
+  }
+
+  .article-prose {
+    width: 100%;
+    padding-top: 0.5rem;
+  }
+
+  .article-dropcap::first-letter {
+    float: left;
+    font-family: var(--font-display);
+    font-size: 3.4rem;
+    line-height: 0.85;
+    padding: 0.15rem 0.65rem 0 0;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .article-pullquote {
+    margin: 1rem 0;
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--accent);
+    font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+    font-style: italic;
+    line-height: 1.3;
+  }
+
+  .article-pager {
+    width: 100%;
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .article-pager {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .article-pager__card {
+    display: grid;
+    gap: 0.35rem;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .article-pager__card--next {
+    text-align: right;
+  }
+
+  .article-pager__title {
+    font-size: 1.2rem;
+  }
+</style>

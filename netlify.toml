@@ -1,0 +1,40 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Keep preview build out of search engines while bibhuacharya.com stays on Vercel
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# Legacy .html 301 redirects
+[[redirects]]
+  from = "/about.html"
+  to = "/about"
+  status = 301
+
+[[redirects]]
+  from = "/books.html"
+  to = "/books"
+  status = 301
+
+[[redirects]]
+  from = "/poems.html"
+  to = "/poems"
+  status = 301
+
+[[redirects]]
+  from = "/journal.html"
+  to = "/journal"
+  status = 301
+
+[[redirects]]
+  from = "/media.html"
+  to = "/studio"
+  status = 301
+
+[[redirects]]
+  from = "/contact.html"
+  to = "/studio"
+  status = 301

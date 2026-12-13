@@ -1,0 +1,97 @@
+---
+import { FEATURED_POEMS, POEMS_PAGE_COPY } from '../content/poems';
+---
+
+<section class="section" aria-labelledby="poems-preview-heading">
+  <div class="container">
+    <div class="section-header" data-reveal>
+      <div>
+        <p class="eyebrow">Ten Awakenings</p>
+        <h2 id="poems-preview-heading" class="type-display">Selected Poems</h2>
+        <p class="text-dim poems-intro">{POEMS_PAGE_COPY}</p>
+      </div>
+      <a href="/poems" class="link-draw">Enter Reader Mode →</a>
+    </div>
+
+    <div class="poems-grid" data-reveal-group>
+      {
+        FEATURED_POEMS.map((poem) => (
+          <article class="surface-card surface-card--interactive poem-card" data-reveal>
+            <span class="eyebrow poem-card__theme">
+              {String(poem.index).padStart(2, '0')} · {poem.theme}
+            </span>
+            <h3 class="poem-card__title font-display">
+              <em>“{poem.title}”</em>
+            </h3>
+            <p class="text-dim poem-card__excerpt font-reading">{poem.excerpt}</p>
+            <a
+              href={`/poems?awakening=${poem.slug}`}
+              class="link-draw type-small poem-card__link"
+            >
+              Read poem →
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .section-header h2 {
+    margin: 0.4rem 0 0.4rem;
+  }
+
+  .poems-intro {
+    margin: 0;
+  }
+
+  .poems-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .poems-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .poem-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .poem-card:hover {
+    box-shadow: var(--shadow-card), var(--shadow-glow);
+  }
+
+  .poem-card__title {
+    margin: 0;
+    font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .poem-card__excerpt {
+    margin: 0;
+    flex: 1 0 auto;
+    font-size: 0.98rem;
+  }
+
+  .poem-card__link {
+    align-self: flex-start;
+    min-height: 44px;
+  }
+</style>

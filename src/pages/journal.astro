@@ -1,0 +1,250 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NewsletterStrip from '../components/NewsletterStrip.astro';
+import { JOURNAL_ENTRIES, JOURNAL_INTRO } from '../content/journal';
+import { SITE } from '../data/site';
+
+const categories = ['all', 'life', 'wisdom', 'travel', 'discipline'] as const;
+---
+
+<BaseLayout
+  title={`Journal — ${SITE.owner}`}
+  description="Essays, reflections, and conversations with life by Bibhu Acharya — quiet inquiries into awareness, discipline, purpose, and the everyday extraordinary."
+  ogImage="/og/journal.png"
+>
+  <section class="section section--tight" aria-labelledby="journal-page-heading">
+    <div class="container">
+      <p class="eyebrow">Reflections</p>
+      <h1 id="journal-page-heading" class="type-display-xl journal-page__title">
+        Journal &amp; Articles
+      </h1>
+      <p class="prose text-dim">{JOURNAL_INTRO}</p>
+
+      <div class="filter-bar" role="group" aria-label="Filter journal entries by topic">
+        {
+          categories.map((cat, idx) => (
+            <button
+              type="button"
+              class:list={['filter-chip', { 'is-active': idx === 0 }]}
+              data-filter-btn={cat}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              {cat === 'all' ? 'All reflections' : cat}
+            </button>
+          ))
+        }
+      </div>
+      <p class="type-small text-dim sr-only" aria-live="polite" id="journal-filter-status">
+        Showing all {JOURNAL_ENTRIES.length} entries.
+      </p>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <section class="section" aria-label="Journal articles">
+    <div class="container">
+      <div class="journal-editorial-grid" id="journal-grid">
+        {
+          JOURNAL_ENTRIES.map((entry, idx) => (
+            <article
+              id={entry.slug}
+              class:list={[
+                'surface-card',
+                'surface-card--interactive',
+                'editorial-card',
+                { 'editorial-card--featured': idx === 0 },
+              ]}
+              data-journal-card
+              data-category={entry.category}
+            >
+              <div class="editorial-card__top">
+                <span class="font-display editorial-card__num tabular-nums">{entry.number}</span>
+                <span class="type-small editorial-card__cat">{entry.category}</span>
+              </div>
+
+              <h2 class:list={[idx === 0 ? 'type-display' : 'type-h3', 'editorial-card__title']}>
+                {entry.title}
+              </h2>
+
+              <p class="prose text-dim editorial-card__excerpt">{entry.excerpt}</p>
+
+              <div class="editorial-card__footer">
+                <span class="type-small text-dim">
+                  {entry.dateLabel} · {entry.readTime}
+                </span>
+                <a href={`/journal/${entry.slug}`} class="link-draw type-small">
+                  Read article →
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="surface-card journal-empty" id="journal-empty" hidden>
+        <p class="eyebrow">Archive Notice</p>
+        <p class="prose text-dim">
+          No essays have been published under this topic yet. [PLACEHOLDER: author to supply
+          archived articles from bibhuacharya.com.]
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+  <NewsletterStrip idPrefix="lighthouse-email-journal" />
+</BaseLayout>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-journal-card]'));
+  const emptyState = document.getElementById('journal-empty');
+  const statusEl = document.getElementById('journal-filter-status');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.filterBtn ?? 'all';
+
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const matches = target === 'all' || card.dataset.category === target;
+        card.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+
+      if (emptyState) emptyState.hidden = visibleCount > 0;
+      if (statusEl) {
+        statusEl.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'entry' : 'entries'} for ${target}.`;
+      }
+    });
+  });
+</script>
+
+<style>
+  .journal-page__title {
+    margin: 0.45rem 0 0.85rem;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.25rem;
+    margin-top: 2rem;
+  }
+
+  .filter-chip {
+    position: relative;
+    min-height: 44px;
+    padding: 0.45rem 0.25rem;
+    background: transparent;
+    border: 0;
+    color: var(--text-dim);
+    text-transform: capitalize;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out-quint);
+  }
+
+  .filter-chip::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    height: 1.5px;
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--duration-fast) var(--ease-out-quint);
+  }
+
+  .filter-chip:hover,
+  .filter-chip.is-active {
+    color: var(--text);
+  }
+
+  .filter-chip.is-active::after,
+  .filter-chip:hover::after {
+    transform: scaleX(1);
+  }
+
+  .journal-editorial-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .journal-editorial-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-auto-rows: minmax(220px, auto);
+    }
+
+    .editorial-card {
+      grid-column: span 5;
+    }
+
+    .editorial-card--featured {
+      grid-column: span 7;
+      grid-row: span 2;
+    }
+  }
+
+  .editorial-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .editorial-card[hidden],
+  .journal-empty[hidden] {
+    display: none;
+  }
+
+  .editorial-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .editorial-card__num {
+    font-size: 2.1rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .editorial-card__cat {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent-meta);
+    border: 1px solid var(--border-sea);
+    border-radius: 999px;
+    padding: 0.2rem 0.65rem;
+  }
+
+  .editorial-card__title {
+    margin: 0;
+  }
+
+  .editorial-card__excerpt {
+    margin: 0;
+    flex: 1 0 auto;
+  }
+
+  .editorial-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+</style>

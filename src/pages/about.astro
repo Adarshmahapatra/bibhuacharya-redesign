@@ -1,0 +1,392 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NewsletterStrip from '../components/NewsletterStrip.astro';
+import { SITE } from '../data/site';
+import { CREDENTIALS, INFLUENCES, LANGUAGES, TIMELINE_STOPS } from '../data/about';
+import { buildPersonSchema } from '../lib/seo';
+---
+
+<BaseLayout
+  title={`About — ${SITE.owner}`}
+  description="From Cuttack and the Indian Navy to twenty years in global shipyards, Bibhu Acharya now writes on wisdom, human potential, and life’s quiet horizons."
+  ogImage="/og/about.png"
+  jsonLd={buildPersonSchema()}
+>
+  <!-- Split Hero -->
+  <section class="section about-hero" aria-labelledby="about-heading">
+    <div class="container about-hero__grid">
+      <figure class="portrait-frame" data-reveal>
+        <div class="portrait-frame__media">
+          <div class="portrait-frame__offset" aria-hidden="true"></div>
+          <div class="portrait-frame__box" role="img" aria-label="[PLACEHOLDER: author portrait photo]">
+            <svg class="portrait-frame__crest" viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+              <circle cx="60" cy="60" r="44" stroke="currentColor" stroke-width="1" stroke-dasharray="3 6" fill="none" />
+              <path d="M36 70a24 24 0 0 1 48 0" fill="currentColor" opacity="0.24" />
+              <line x1="20" y1="72" x2="100" y2="72" stroke="currentColor" stroke-width="1.2" />
+            </svg>
+            <p class="eyebrow portrait-frame__tag">{SITE.owner}</p>
+            <p class="type-small text-dim portrait-frame__placeholder">
+              [PLACEHOLDER: author portrait photo]
+            </p>
+          </div>
+        </div>
+        <figcaption class="type-small text-dim portrait-frame__caption">
+          “{SITE.tagline}”
+        </figcaption>
+      </figure>
+
+      <div class="about-hero__narrative">
+        <p class="eyebrow">The Two Horizons</p>
+        <h1 id="about-heading" class="type-display about-hero__title">
+          Twenty years engineering ships. Now engineering words.
+        </h1>
+        <p class="prose text-dim">
+          {SITE.mission}
+        </p>
+
+        <ol class="timeline" aria-label="Journey timeline">
+          {
+            TIMELINE_STOPS.map((stop) => (
+              <li class="timeline__item" data-reveal>
+                <span class="timeline__node" aria-hidden="true" />
+                <p class="eyebrow tabular-nums timeline__meta">
+                  {stop.era} · {stop.place}
+                </p>
+                <h2 class="type-h3 timeline__title">{stop.title}</h2>
+                <p class="text-dim timeline__detail">{stop.detail}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+
+  <!-- Reader Mode Narrative + Sticky Right Rail -->
+  <section class="section" aria-labelledby="philosophy-heading">
+    <div class="container about-body__grid">
+      <div class="about-body__main">
+        <p class="eyebrow">Reader Mode</p>
+        <h2 id="philosophy-heading" class="type-display">Student, not master</h2>
+
+        <div class="prose about-prose">
+          <p>
+            Across twenty years in naval architecture, shipbuilding, and project management—from
+            service in the Indian Navy to shipyards in South Korea, China, and Japan, and
+            assignments across Asia, the Middle East, Europe, and the United States—one conviction
+            kept returning: what holds most lives back is not a lack of intelligence, but the
+            unawakened energy dormant beneath self-imposed limits.
+          </p>
+          <p>
+            Bibhu writes from spiritual independence and student-not-master humility, guided by
+            the belief that humanity is the highest expression of religion. His pages are shaped by
+            quiet curiosity rather than dogma—an invitation to notice the extraordinary within the
+            ordinary.
+          </p>
+        </div>
+
+        <div class="pull-quotes" aria-label="How I think">
+          <p class="eyebrow">How I think</p>
+          <blockquote class="pull-quote font-display">
+            “A traveller still walking the path.”
+          </blockquote>
+          <blockquote class="pull-quote font-display">
+            “Humanity is the highest expression of religion.”
+          </blockquote>
+          <blockquote class="pull-quote font-display">
+            “{SITE.mottoSecondary}”
+          </blockquote>
+        </div>
+
+        <div class="about-block">
+          <h3 class="type-h2">Academic &amp; Maritime Credentials</h3>
+          <ul class="pill-list">
+            {
+              CREDENTIALS.map((item) => (
+                <li class="pill-item type-small">{item}</li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="about-block">
+          <h3 class="type-h2">Early Literary Influences</h3>
+          <ul class="pill-list">
+            {
+              INFLUENCES.map((book) => (
+                <li class="pill-item pill-item--italic font-display">{book}</li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+
+      <aside class="about-rail" aria-label="Quick author facts">
+        <div class="surface-card about-rail__card">
+          <p class="eyebrow">At a Glance</p>
+          <dl class="fact-list">
+            <div>
+              <dt class="type-small text-dim">Origin</dt>
+              <dd>Cuttack &amp; Keonjhar, Odisha, India</dd>
+            </div>
+            <div>
+              <dt class="type-small text-dim">Background</dt>
+              <dd>Indian Navy · 20+ years Maritime Engineering</dd>
+            </div>
+            <div>
+              <dt class="type-small text-dim">Debut Book</dt>
+              <dd>
+                <em>{SITE.featuredBook.title}</em> (17 Dec 2026)
+              </dd>
+            </div>
+          </dl>
+
+          <hr class="hairline" />
+
+          <div class="rail-languages">
+            <p class="eyebrow">Languages</p>
+            <ul class="pill-list pill-list--compact">
+              {
+                LANGUAGES.map((lang) => (
+                  <li class="pill-item type-small">{lang}</li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <a href="#about-lighthouse" class="btn btn--primary rail-cta">
+            Join {SITE.newsletter.name} →
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <hr class="hairline" />
+  <div id="about-lighthouse">
+    <NewsletterStrip idPrefix="lighthouse-email-about" />
+  </div>
+</BaseLayout>
+
+<script>
+  let motionStarted = false;
+  const bootMotion = () => {
+    if (motionStarted) return;
+    motionStarted = true;
+    import('../lib/motion').then(({ initMotionSystem }) => initMotionSystem());
+  };
+
+  window.addEventListener('scroll', bootMotion, { once: true, passive: true });
+  window.addEventListener('pointerdown', bootMotion, { once: true, passive: true });
+</script>
+
+<style>
+  .about-hero__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.5rem, 6vw, 4.5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .about-hero__grid {
+      grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    }
+  }
+
+  .portrait-frame {
+    margin: 0;
+    max-width: 420px;
+  }
+
+  .portrait-frame__media {
+    position: relative;
+    padding: 0 12px 12px 0;
+  }
+
+  .portrait-frame__offset {
+    position: absolute;
+    inset: 14px 0 0 14px;
+    border: 1px solid var(--border-accent);
+    border-radius: var(--radius-md);
+    pointer-events: none;
+  }
+
+  .portrait-frame__box {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: radial-gradient(
+      circle at 50% 38%,
+      rgba(201, 168, 76, 0.14),
+      rgba(44, 83, 100, 0.18) 60%,
+      var(--bg-2) 100%
+    );
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .portrait-frame__crest {
+    color: var(--accent);
+  }
+
+  .portrait-frame__tag,
+  .portrait-frame__placeholder {
+    margin: 0;
+  }
+
+  .portrait-frame__caption {
+    margin: 1rem 0 0;
+    font-style: italic;
+  }
+
+  .about-hero__title {
+    margin: 0.45rem 0 1rem;
+  }
+
+  .timeline {
+    list-style: none;
+    margin: 2.25rem 0 0;
+    padding: 0 0 0 1.5rem;
+    border-left: 1px solid var(--border-accent);
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .timeline__item {
+    position: relative;
+  }
+
+  .timeline__node {
+    position: absolute;
+    left: calc(-1.5rem - 5.5px);
+    top: 0.35rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--bg);
+  }
+
+  .timeline__meta {
+    margin: 0 0 0.25rem;
+  }
+
+  .timeline__title {
+    margin: 0 0 0.35rem;
+  }
+
+  .timeline__detail {
+    margin: 0;
+    max-width: 60ch;
+  }
+
+  .about-body__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .about-body__grid {
+      grid-template-columns: minmax(0, 1fr) 320px;
+    }
+  }
+
+  .about-body__main h2 {
+    margin: 0.4rem 0 1.5rem;
+  }
+
+  .pull-quotes {
+    margin-block: 2.75rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .pull-quote {
+    margin: 0;
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--accent);
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+    font-style: italic;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  .about-block {
+    margin-top: 2.75rem;
+  }
+
+  .about-block h3 {
+    margin: 0 0 1rem;
+  }
+
+  .pill-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .pill-item {
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-2);
+  }
+
+  .pill-item--italic {
+    font-style: italic;
+    font-size: 1.08rem;
+  }
+
+  .about-rail__card {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 960px) {
+    .about-rail {
+      position: sticky;
+      top: calc(var(--header-height) + 1.5rem);
+    }
+  }
+
+  .fact-list {
+    margin: 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .fact-list dt {
+    margin-bottom: 0.15rem;
+  }
+
+  .fact-list dd {
+    margin: 0;
+  }
+
+  .rail-languages {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .rail-languages p {
+    margin: 0;
+  }
+
+  .rail-cta {
+    width: 100%;
+  }
+</style>

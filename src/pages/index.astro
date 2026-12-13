@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSection from '../components/HeroSection.astro';
+import NewsletterStrip from '../components/NewsletterStrip.astro';
+import BooksPreview from '../components/BooksPreview.astro';
+import AwakeningsWheel from '../components/AwakeningsWheel.astro';
+import JournalPreview from '../components/JournalPreview.astro';
+import PoemsPreview from '../components/PoemsPreview.astro';
+import { SITE } from '../data/site';
+import { buildPersonSchema, buildWebSiteSchema } from '../lib/seo';
+---
+
+<BaseLayout
+  title={`${SITE.owner} — Author of ${SITE.featuredBook.title}`}
+  description="Bibhu Acharya is a former naval architect turned author. Explore his debut book 1600 Mega Joules, releasing 17 December 2026, plus essays and poetry."
+  ogImage="/og/home.png"
+  jsonLd={[buildPersonSchema(), buildWebSiteSchema()]}
+>
+  <HeroSection />
+
+  <hr class="hairline" />
+  <NewsletterStrip idPrefix="lighthouse-email-hero" />
+
+  <hr class="hairline" />
+  <BooksPreview />
+
+  <hr class="hairline" />
+  <AwakeningsWheel idPrefix="home-wheel" />
+
+  <hr class="hairline" />
+  <JournalPreview />
+
+  <hr class="hairline" />
+  <PoemsPreview />
+</BaseLayout>
+
+<script>
+  let motionStarted = false;
+  const bootMotion = () => {
+    if (motionStarted) return;
+    motionStarted = true;
+    import('../lib/motion').then(({ initMotionSystem }) => initMotionSystem());
+  };
+
+  window.addEventListener('scroll', bootMotion, { once: true, passive: true });
+  window.addEventListener('pointerdown', bootMotion, { once: true, passive: true });
+</script>
